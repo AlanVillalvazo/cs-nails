@@ -316,6 +316,9 @@ input,select,textarea{width:100%;border:2px solid #e5d6cc;border-radius:12px;pad
   </div>
   <label for="fT">Diseño o comentarios (opcional)</label>
   <textarea id="fT" rows="2" placeholder="Ej. francés con brillos, largo medio, retiro"></textarea>
+  <label>¿Tienes un diseño especial? (opcional)</label>
+  <label class="drop refd" for="fI" id="fIL"><b>Adjuntar foto de referencia</b><span>Una captura o foto del diseño que quieres</span><input type="file" id="fI" accept="image/*"></label>
+  <div class="refp hide" id="fIP"><img id="fIImg" alt="Tu foto de referencia"><div><b>Foto lista ✓</b><button class="tagb" id="fIX" type="button">Quitar foto</button></div></div>
   <details class="rdet hide" id="shRules"><summary>Antes de tu cita (léelo, por favor)</summary><ul id="shRl"></ul></details>
   <div class="row">
    <button class="btn soft" id="shX">Cancelar</button>
@@ -348,6 +351,9 @@ input,select,textarea{width:100%;border:2px solid #e5d6cc;border-radius:12px;pad
 .req p{margin:2px 0;font-size:14px}
 #fGeoM a{color:var(--wine);font-weight:700}
 .rdet{margin-top:14px;background:#fff;border-radius:14px;padding:10px 14px;font-size:14px}.rdet summary{font-weight:800;color:var(--wine);cursor:pointer;min-height:28px}.rdet ul{margin:8px 0 0;padding-left:18px;display:grid;gap:4px}
+.refd{padding:14px 12px}.refd b{font-size:21px}
+.refp{display:flex;gap:12px;align-items:center;background:#fff;border-radius:14px;padding:8px}.refp img{width:72px;height:72px;object-fit:cover;border-radius:10px}.refp b{color:var(--green);display:block}
+.rqimg{display:block;margin:8px 0 0}.rqimg img{width:96px;height:96px;object-fit:cover;border-radius:12px;border:2px solid var(--pink)}
 .loc{display:flex;gap:8px;align-items:center;justify-content:center;width:100%}.loc.ok{background:#e3ead0;color:var(--green)}.req .rw{font:italic 600 22px 'Cormorant Garamond',serif;color:var(--green)}.req .row{margin-top:10px}.req .btn{min-height:42px;padding:8px 14px;font-size:14px}
 .pushc{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff;border:2px dashed var(--pink);border-radius:18px;padding:12px 14px;margin-bottom:8px}.pushc b{display:block;color:var(--wine)}.pushc span{font-size:13px;color:#7a6a5c}.pushc .btn{min-height:44px;padding:8px 16px}.pushc.on{border-style:solid;border-color:var(--olive)}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi{background:#fff;border-radius:16px;padding:12px 14px}.kpi b{display:block;font:clamp(30px,8vw,40px)/1 'Titan One',sans-serif;color:var(--wine)}.kpi span{font-size:13px;color:#7a6a5c;font-weight:700}
@@ -562,17 +568,21 @@ function go(n){if(dirty&&!confirmLeave())return;wkKey=key(addD(parse(wkKey),n));
 function confirmLeave(){$('dt').textContent='Guarda o descarta los cambios antes de cambiar de semana';$('dt').scrollIntoView({block:'center'});return false}
 
 /* ---------- booking sheet ---------- */
-const form={n:'',w:'',s:'',p:'Estudio',a:'',r:'',t:'',geo:''};
+const form={n:'',w:'',s:'',p:'Estudio',a:'',r:'',t:'',geo:'',img:null};
 function chips(el,list,val,cb){el.innerHTML=list.map(x=>`<button class="chip" aria-pressed="${x===val}" data-v="${esc(x)}">${esc(x)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('.chip');if(b)cb(b.dataset.v)}}
 function openSheet(d,s){pick={d,s};const dt=addD(parse(wkKey),d);$('shW').textContent=`${DN[d]} ${dt.getDate()} de ${MO[dt.getMonth()]} · ${fmt(week.days[d].slots[s].t)}`;
  try{form.n=localStorage.getItem('csn_name')||form.n;form.w=localStorage.getItem('csn_tel')||form.w}catch(e){}
- $('shF').classList.remove('hide');$('shOk').classList.add('hide');drawRules();form.geo='';$('fGeo').classList.remove('ok');$('fGeoT').textContent='Usar mi ubicación actual';$('fGeoM').textContent='Úsalo si estás en el lugar donde quieres tu cita.';$('fN').value=form.n;$('fW').value=form.w;$('fT').value=form.t;$('shM').textContent='Tu horario queda apartado y Cristina te confirma por WhatsApp.';drawSheet();$('sheet').classList.remove('hide');pushL('sheet');setTimeout(()=>$('fN').focus(),50)}
+ $('shF').classList.remove('hide');$('shOk').classList.add('hide');drawRules();form.geo='';setImg(null);$('fGeo').classList.remove('ok');$('fGeoT').textContent='Usar mi ubicación actual';$('fGeoM').textContent='Úsalo si estás en el lugar donde quieres tu cita.';$('fN').value=form.n;$('fW').value=form.w;$('fT').value=form.t;$('shM').textContent='Tu horario queda apartado y Cristina te confirma por WhatsApp.';drawSheet();$('sheet').classList.remove('hide');pushL('sheet');setTimeout(()=>$('fN').focus(),50)}
 function drawSheet(){chips($('fS'),SERV,form.s,v=>{form.s=v;drawSheet()});chips($('fP'),['Estudio','A domicilio'],form.p,v=>{form.p=v;drawSheet()});$('addrBox').classList.toggle('hide',form.p!=='A domicilio');upd()}
-function msg(){const dt=addD(parse(wkKey),pick.d);return`Hola Cristina, aparté una cita en tu página:\n• ${DN[pick.d]} ${dt.getDate()} de ${MO[dt.getMonth()]}, ${fmt(week.days[pick.d].slots[pick.s].t)}\n• Servicio: ${form.s}\n• ${form.p==='A domicilio'?'A domicilio: '+(addr()||'(dirección por confirmar)'):'En estudio'}\n• Nombre: ${form.n}${form.t?'\n• Diseño: '+form.t:''}`}
+function msg(){const dt=addD(parse(wkKey),pick.d);return`Hola Cristina, aparté una cita en tu página:\n• ${DN[pick.d]} ${dt.getDate()} de ${MO[dt.getMonth()]}, ${fmt(week.days[pick.d].slots[pick.s].t)}\n• Servicio: ${form.s}\n• ${form.p==='A domicilio'?'A domicilio: '+(addr()||'(dirección por confirmar)'):'En estudio'}\n• Nombre: ${form.n}${form.t?'\n• Diseño: '+form.t:''}${form.img?'\n• Te dejé una foto de referencia en la página':''}`}
 const digits=v=>v.replace(/\D/g,'');
 const addr=()=>[form.a,form.r,form.geo].filter(Boolean).join(' · ');
 function upd(){form.n=$('fN').value.trim();form.w=$('fW').value.trim();form.a=$('fA').value.trim();form.r=$('fR').value.trim();form.t=$('fT').value.trim();const ok=form.n.length>1&&digits(form.w).length>=10&&form.s&&(form.p!=='A domicilio'||form.a.length>2||form.geo);$('shGo').setAttribute('aria-disabled',ok?'false':'true')}
 ['fN','fW','fA','fR','fT'].forEach(i=>$(i).addEventListener('input',upd));
+const toJpg=f=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const m=1400,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.82)};im.onerror=rej;im.src=URL.createObjectURL(f)});
+function setImg(b){form.img=b;$('fIP').classList.toggle('hide',!b);$('fIL').classList.toggle('hide',!!b);if(b)$('fIImg').src=URL.createObjectURL(b);else $('fI').value=''}
+$('fI').addEventListener('change',async()=>{const f=$('fI').files[0];if(!f)return;try{setImg(await toJpg(f))}catch(e){$('shM').textContent='No se pudo leer la foto. Prueba con otra.';setImg(null)}});
+$('fIX').onclick=()=>setImg(null);
 $('fGeo').onclick=()=>{const b=$('fGeo');if(!navigator.geolocation){$('fGeoM').textContent='Tu teléfono no permite compartir ubicación. Escribe tu dirección.';return}
  $('fGeoT').textContent='Buscando tu ubicación…';b.disabled=true;
  navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude.toFixed(6),lo=p.coords.longitude.toFixed(6);form.geo=`https://maps.google.com/?q=${la},${lo}`;b.disabled=false;b.classList.add('ok');$('fGeoT').textContent='Ubicación guardada ✓';$('fGeoM').innerHTML=`<a href="${form.geo}" target="_blank" rel="noopener">Ver en el mapa</a> · Agrega calle y número si puedes.`;upd()},
@@ -589,8 +599,10 @@ $('shGo').addEventListener('click',async()=>{const b=$('shGo');if(b.getAttribute
  try{localStorage.setItem('csn_name',form.n);localStorage.setItem('csn_tel',form.w)}catch(e){}
  const t=week.days[pick.d].slots[pick.s].t,dt=addD(parse(wkKey),pick.d),wa=`https://wa.me/${WA}?text=${encodeURIComponent(msg())}`;
  if(!window.sb){location.href=wa;return}
- b.disabled=true;$('shM').textContent='Apartando tu horario…';
- const{data,error}=await sb.rpc('pedir_cita',{p_wk:wkKey,p_d:pick.d,p_t:t,p_name:form.n,p_phone:form.w,p_service:form.s,p_place:form.p,p_address:form.p==='A domicilio'?addr():null,p_notes:form.t||null});
+ b.disabled=true;let ref=null;
+ if(form.img){$('shM').textContent='Subiendo tu foto…';const p=`ref/${Date.now().toString(36)}-${Math.random().toString(36).slice(2,10)}.jpg`;const up=await sb.storage.from('referencias').upload(p,form.img,{contentType:'image/jpeg'});if(!up.error)ref=p}
+ $('shM').textContent='Apartando tu horario…';
+ const{data,error}=await sb.rpc('pedir_cita',{p_wk:wkKey,p_d:pick.d,p_t:t,p_name:form.n,p_phone:form.w,p_service:form.s,p_place:form.p,p_address:form.p==='A domicilio'?addr():null,p_notes:form.t||null,p_ref:ref});
  b.disabled=false;
  if(error){const m=error.message||'';$('shM').textContent=/ocupado/.test(m)?'Alguien acaba de apartar este horario. Elige otro, por favor.':/limite/.test(m)?'Ya tienes 2 citas pendientes. Espera a que Cristina las confirme.':/pasado/.test(m)?'Ese horario ya pasó. Elige otro.':/telefono/.test(m)?'Revisa tu WhatsApp: deben ser 10 dígitos.':/direccion/.test(m)?'Escribe tu dirección o usa tu ubicación.':'No se pudo apartar. Revisa tu internet e intenta de nuevo.';return}
  if(typeof data==='string')saveTk({tk:data,wk:wkKey,d:pick.d,t});form.t='';$('okW').textContent=`${DN[pick.d]} ${dt.getDate()} de ${MO[dt.getMonth()]} · ${fmt(t)}`;$('okWa').href=wa;calLink(dt,t);$('shF').classList.add('hide');$('shOk').classList.remove('hide')});
@@ -787,7 +799,8 @@ drawCat();
 const MAPRE=/https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|maps\.google\.com|www\.google\.com\/maps|google\.com\/maps)[^\s·]*/g;
 const mapOf=a=>{const m=String(a||'').match(MAPRE);return m?m[0]:''};
 let reqs=[];
-async function loadReqs(){if(!window.sb||!admin)return;const{data,error}=await sb.from('requests').select('*').order('created_at',{ascending:false}).limit(60);if(error){$('rqM').textContent='No se pudieron cargar las citas.';return}reqs=data;drawReqs()}
+async function loadReqs(){if(!window.sb||!admin)return;const{data,error}=await sb.from('requests').select('*').order('created_at',{ascending:false}).limit(60);if(error){$('rqM').textContent='No se pudieron cargar las citas.';return}reqs=data;drawReqs();const need=reqs.map(r=>r.ref_path).filter(p=>p&&!refUrls[p]);if(need.length){const{data:u}=await sb.storage.from('referencias').createSignedUrls(need,86400);(u||[]).forEach(x=>{if(x.signedUrl)refUrls[x.path]=x.signedUrl});drawReqs()}}
+const refUrls={};
 const rqWhen=r=>{const dt=addD(parse(r.wk),r.d),[h,m]=r.t.split(':').map(Number);return new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),h,m)};
 const dayLbl=d=>{const t0=new Date(today.getFullYear(),today.getMonth(),today.getDate()),n=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-t0)/864e5);return n===0?'Hoy':n===1?'Mañana':''};
 const waTo=(ph,txt)=>{ph=String(ph||'');return`https://wa.me/${ph.length===10?'52'+ph:ph}?text=${encodeURIComponent(txt)}`};
@@ -805,7 +818,7 @@ function drawReqs(){const now=new Date(),p=reqs.filter(r=>r.status==='pendiente'
    :r.status==='confirmada'&&rqWhen(r)>=now?`<a class="btn ok" href="${esc(waTo(r.phone,T.rec))}" target="_blank" rel="noopener">Mandar recordatorio</a>`
    :r.status==='rechazada'?`<a class="btn soft" href="${esc(waTo(r.phone,T.no))}" target="_blank" rel="noopener">Avisarle</a><button class="btn soft" data-del="${esc(r.id)}">Borrar</button>`
    :`<button class="btn soft" data-del="${esc(r.id)}">Borrar</button>`;
-  return`<div class="req ${esc(r.status)}"><div class="rq1"><b>${esc(r.name)}</b><span class="rs ${lbl?'hot':''}">${lbl||(r.status==='pendiente'?'Pendiente':r.status==='confirmada'?'Confirmada':'Rechazada')}</span></div><p class="rw">${T.when}</p><p>${esc(r.service)} · ${esc(r.place)}${r.address?' · '+esc(r.address.replace(MAPRE,'').replace(/( · )+$/,'').replace(/^ · /,'')):''}</p>${r.notes?`<p>“${esc(r.notes)}”</p>`:''}<p>WhatsApp: ${esc(r.phone)}</p>
+  return`<div class="req ${esc(r.status)}"><div class="rq1"><b>${esc(r.name)}</b><span class="rs ${lbl?'hot':''}">${lbl||(r.status==='pendiente'?'Pendiente':r.status==='confirmada'?'Confirmada':'Rechazada')}</span></div><p class="rw">${T.when}</p><p>${esc(r.service)} · ${esc(r.place)}${r.address?' · '+esc(r.address.replace(MAPRE,'').replace(/( · )+$/,'').replace(/^ · /,'')):''}</p>${r.notes?`<p>“${esc(r.notes)}”</p>`:''}${r.ref_path&&refUrls[r.ref_path]?`<a class="rqimg" href="${esc(refUrls[r.ref_path])}" target="_blank" rel="noopener"><img src="${esc(refUrls[r.ref_path])}" alt="Foto de referencia de ${esc(r.name)}"></a>`:''}<p>WhatsApp: ${esc(r.phone)}</p>
   <div class="row">${btns}${r.status==='pendiente'?`<a class="btn soft" href="${esc(waTo(r.phone,'Hola '+r.name+', '))}" target="_blank" rel="noopener">Escribirle</a>`:''}${mp?`<a class="btn soft" href="${esc(mp)}" target="_blank" rel="noopener">Ver en mapa</a>`:''}</div></div>`};
  $('rqP').innerHTML=p.length?p.map(card).join(''):'<p class="small">No hay citas por confirmar.</p>';
  $('rqU').innerHTML=up.length?up.map(card).join(''):'<p class="small">Aquí salen las citas confirmadas que vienen, con botón para mandar recordatorio.</p>';

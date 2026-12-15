@@ -135,3 +135,6 @@ grant select, update, delete on public.requests to authenticated;
 grant select, delete on public.waitlist to authenticated;
 grant select on public.admins to authenticated;
 grant select, insert, update, delete on public.push_subs to authenticated;
+
+-- Foto de referencia de la clienta (bucket privado "referencias"; pedir_cita recibe p_ref)
+-- Ver migración "foto_referencia" en Supabase.
