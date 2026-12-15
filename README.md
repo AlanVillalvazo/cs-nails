@@ -8,5 +8,5 @@ Se publica en Vercel desde este repositorio.
 - `cat/` — fotos iniciales del catálogo (tomadas de su Instagram).
 
 ## Estado
-Versión de prueba: los cambios del panel ("Entrar como Cristina") se guardan solo en ese teléfono.
+Versión de prueba: los cambios del panel se guardan solo en ese teléfono. Entrada al panel: tocar el logo 5 veces (o abrir con #cristina) y escribir el PIN.
 Siguiente paso: conectar Supabase para que horarios y fotos se vean en todos los teléfonos.

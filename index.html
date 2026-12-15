@@ -206,7 +206,17 @@ button{cursor:pointer}
  </div>
 </section>
 <style>.demo{background:var(--wine2);color:#f3d6dc;text-align:center;padding:18px;font-size:14px}.demo button{border:0;background:transparent;color:var(--pink);font-weight:800;text-decoration:underline;min-height:44px}</style>
-<footer class="demo">CS Nails · Cristina Silva<br><button onclick="toggleAdmin()" id="admBtn">Entrar como Cristina</button></footer>
+<footer class="demo">CS Nails · Cristina Silva · Jáuregui, Allende, N.L</footer>
+<div class="sheet hide" id="pinS" role="dialog" aria-modal="true" aria-labelledby="pinT">
+ <div class="card" style="text-align:center">
+  <h3 id="pinT">Hola, Cristina</h3>
+  <p class="when" id="pinW" style="margin-bottom:6px">Escribe tu PIN</p>
+  <input id="pinA" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••" aria-label="PIN" style="text-align:center;font-size:28px;letter-spacing:.4em">
+  <input id="pinB" class="hide" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="Repite tu PIN" aria-label="Repite tu PIN" style="text-align:center;font-size:22px;letter-spacing:.2em;margin-top:10px">
+  <p class="small" id="pinM" style="min-height:20px"></p>
+  <div class="row"><button class="btn soft" id="pinX">Cancelar</button><button class="btn main" id="pinOk">Entrar</button></div>
+ </div>
+</div>
 <style>
 .sheet{position:fixed;inset:0;background:#2a0710aa;display:flex;align-items:flex-end;justify-content:center;z-index:20}
 .card{background:var(--cream);width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:22px 20px 26px}
@@ -304,6 +314,7 @@ input,select,textarea{width:100%;border:2px solid #e5d6cc;border-radius:12px;pad
  <div class="wrap">
   <h2>Panel de Cristina</h2>
   <p class="small">Versión de prueba: lo que cambies aquí se guarda solo en este teléfono.</p>
+  <div class="quick"><button class="mini" id="pinCh">Cambiar PIN</button><button class="mini" id="admOut">Salir del panel</button></div>
   <div class="seg" role="tablist" id="seg"><button role="tab" data-t="tH" aria-selected="true">Horarios</button><button role="tab" data-t="tC" aria-selected="false">Catálogo</button><button role="tab" data-t="tS" aria-selected="false">Historia</button></div>
 
   <div id="tH">
@@ -412,7 +423,7 @@ function msg(){const dt=addD(parse(wkKey),pick.d);return`Hola Cristina, quiero a
 function upd(){form.n=$('fN').value.trim();form.a=$('fA').value.trim();form.t=$('fT').value.trim();const ok=form.n&&form.s;$('shGo').setAttribute('aria-disabled',ok?'false':'true');$('shGo').href=ok?`https://wa.me/${WA}?text=${encodeURIComponent(msg())}`:'#'}
 ['fN','fA','fT'].forEach(i=>$(i).addEventListener('input',upd));
 /* botón de atrás del teléfono: cierra la ventana abierta en vez de salir de la página */
-const L=[];const HIDE={sheet:()=>$('sheet').classList.add('hide'),pn:()=>{openK=null;$('pn').classList.add('hide');document.body.style.overflow=''},lb:()=>$('lb').classList.add('hide')};
+const L=[];const HIDE={sheet:()=>$('sheet').classList.add('hide'),pn:()=>{openK=null;$('pn').classList.add('hide');document.body.style.overflow=''},lb:()=>$('lb').classList.add('hide'),pin:()=>$('pinS').classList.add('hide')};window.pushL=(...a)=>pushL(...a);window.popUI=(...a)=>popUI(...a);
 function pushL(n){if(L.includes(n))return;L.push(n);history.pushState({d:L.length},'')}
 function popUI(n){if(L[L.length-1]===n)history.back();else{const i=L.indexOf(n);if(i>=0)L.splice(i,1);HIDE[n]()}}
 addEventListener('popstate',e=>{const d=(e.state&&e.state.d)||0;while(L.length>d)HIDE[L.pop()]()});
@@ -607,7 +618,7 @@ drawCat();
 render();
 (async()=>{try{db=await claude.use('db')}catch(e){db=null}
  try{const u=await claude.use('user');admin=!!(u&&((await u.isOwner())||(await u.canEdit())))}catch(e){admin=false}
- if(admin){$('admBtn').textContent='Salir del modo Cristina';$('admin').classList.remove('hide');drawTh();try{dl=await claude.use('downloads')}catch(e){dl=null}
+ if(admin){$('admin').classList.remove('hide');drawTh();try{dl=await claude.use('downloads')}catch(e){dl=null}
   try{assets=await claude.use('assets')}catch(e){assets=null}drawCat()}
  if(db){db.collection('catalog').onSnapshot(s=>{ups=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at-a.at);drawCat()},()=>{});db.doc('meta/catalog').onSnapshot(s=>{const m=s.exists?s.data():{};hidden=[...(m.hide||[])];catMap={...(m.cat||{})};drawCat()},()=>{})}
  listen()})();
@@ -624,6 +635,36 @@ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='
 b.onclick=async()=>{if(ev){ev.prompt();try{await ev.userChoice}catch(e){}ev=null;return}
  if(!ios)document.getElementById('iosL').innerHTML='<li>Abre el menú <b>⋮</b> de tu navegador</li><li>Elige <b>Instalar app</b> o <b>Agregar a pantalla principal</b></li>';
  h.classList.remove('hide');h.scrollIntoView({behavior:'smooth',block:'nearest'})};}
+</script>
+<script>
+{/* Entrada discreta: tocar el logo 5 veces, o abrir la página con #cristina. Pide PIN. */
+const $=i=>document.getElementById(i),K='csn:pin',KL='csn:pinlock';
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+async function h(p){const b=new TextEncoder().encode('csnails:'+p);if(crypto.subtle){const d=await crypto.subtle.digest('SHA-256',b);return[...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}let x=0;for(const c of b)x=(x*31+c)>>>0;return'f'+x}
+const isAdm=()=>get('csn:admin')==='1';
+let mode='enter',fails=0;
+function open(m){mode=m;const has=!!get(K);if(mode==='enter'&&!has)mode='create';
+ $('pinT').textContent=mode==='change'?'Cambiar PIN':'Hola, Cristina';
+ $('pinW').textContent=mode==='enter'?'Escribe tu PIN':'Crea un PIN de 4 a 6 números';
+ $('pinB').classList.toggle('hide',mode==='enter');$('pinOk').textContent=mode==='enter'?'Entrar':'Guardar PIN';
+ $('pinA').value='';$('pinB').value='';$('pinM').textContent=mode==='create'?'Lo vas a usar cada vez que entres a tu panel.':'';
+ $('pinS').classList.remove('hide');if(window.pushL)pushL('pin');setTimeout(()=>$('pinA').focus(),60)}
+function shut(){if(window.popUI)popUI('pin');else $('pinS').classList.add('hide')}
+$('pinX').onclick=shut;$('pinS').addEventListener('click',e=>{if(e.target.id==='pinS')shut()});
+$('pinOk').onclick=async()=>{const a=$('pinA').value.trim(),b=$('pinB').value.trim();
+ if(!/^\d{4,6}$/.test(a)){$('pinM').textContent='El PIN debe tener de 4 a 6 números.';return}
+ if(mode!=='enter'){if(a!==b){$('pinM').textContent='Los dos PIN no coinciden.';return}set(K,await h(a));
+  if(mode==='change'){$('pinM').textContent='PIN cambiado ✓';setTimeout(shut,700);return}set('csn:admin','1');location.replace(location.pathname+'#panel');location.reload();return}
+ const lock=+get(KL)||0;if(Date.now()<lock){$('pinM').textContent='Demasiados intentos. Espera un minuto.';return}
+ if(await h(a)===get(K)){set('csn:admin','1');location.replace(location.pathname+'#panel');location.reload()}
+ else{fails++;$('pinA').value='';$('pinM').textContent='PIN incorrecto.';if(fails>=5){set(KL,Date.now()+60000);fails=0;$('pinM').textContent='Demasiados intentos. Espera un minuto.'}}};
+['pinA','pinB'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$('pinOk').click()}));
+let taps=0,tt;document.querySelector('.logo').addEventListener('click',()=>{if(isAdm())return;taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,2500);if(taps>=5){taps=0;open('enter')}});
+const viaHash=()=>{if(location.hash==='#panel'){history.replaceState(null,'',location.pathname);const go=()=>{if(!$('admin').classList.contains('hide'))$('admin').scrollIntoView();else setTimeout(go,150)};setTimeout(go,150);return}if(location.hash==='#cristina'){history.replaceState(null,'',location.pathname);if(isAdm())$('admin').scrollIntoView();else open('enter')}};
+addEventListener('hashchange',viaHash);setTimeout(viaHash,300);
+$('pinCh').onclick=()=>open('change');
+$('admOut').onclick=()=>{set('csn:admin','0');location.replace(location.pathname)};
+}
 </script>
 </body>
 </html>
