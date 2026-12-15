@@ -491,6 +491,12 @@ input,select,textarea{width:100%;border:2px solid #e5d6cc;border-radius:12px;pad
    <div class="rh">Antes de tu cita</div>
    <p class="small" style="margin-top:0">Una regla por renglón. Se muestran en la página y al apartar.</p>
    <textarea id="ruT" rows="6"></textarea>
+   <div class="rh">Mensajes de WhatsApp</div>
+   <p class="small" style="margin-top:0">Escríbelos a tu manera. Se llenan solos con: {nombre} {dia} {hora} {servicio} {lugar} {cuando}</p>
+   <label for="msOk">Al confirmar una cita</label><textarea id="msOk" rows="5"></textarea>
+   <label for="msRec">Recordatorio</label><textarea id="msRec" rows="3"></textarea>
+   <label for="msNo">Si rechazas una cita</label><textarea id="msNo" rows="3"></textarea>
+   <button class="tagb" id="msReset" type="button" style="margin-top:6px">Volver a los mensajes originales</button>
    <div class="row"><button class="btn main" id="siteSv" style="flex:none">Guardar ajustes</button><span class="msg" id="siteM"></span></div>
 
    <div class="rh">Reseñas de clientas</div>
@@ -839,11 +845,15 @@ const refUrls={};
 const rqWhen=r=>{const dt=addD(parse(r.wk),r.d),[h,m]=r.t.split(':').map(Number);return new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),h,m)};
 const dayLbl=d=>{const t0=new Date(today.getFullYear(),today.getMonth(),today.getDate()),n=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-t0)/864e5);return n===0?'Hoy':n===1?'Mañana':''};
 const waTo=(ph,txt)=>{ph=String(ph||'');return`https://wa.me/${ph.length===10?'52'+ph:ph}?text=${encodeURIComponent(txt)}`};
-function rqTexts(r){const d=rqWhen(r),day=`${DN[r.d].toLowerCase()} ${d.getDate()} de ${MO[d.getMonth()]}`,hr=fmt(r.t),dom=r.place==='A domicilio',lbl=dayLbl(d);
- return{when:`${DN[r.d]} ${d.getDate()} de ${MO[d.getMonth()]} · ${hr}`,
-  ok:`Hola ${r.name}, te confirmo tu cita en CS Nails:\n• ${day[0].toUpperCase()+day.slice(1)}, ${hr}\n• ${r.service}\n• ${dom?'A domicilio (con costo extra)':'En estudio'}\n¡Te espero!`,
-  no:`Hola ${r.name}, una disculpa: el horario del ${day} a las ${hr} ya no está disponible. ¿Te acomoda otro día? Puedes ver los horarios libres en cs-nails.vercel.app`,
-  rec:`Hola ${r.name}, te recuerdo tu cita ${lbl==='Mañana'?'de mañana':lbl==='Hoy'?'de hoy':'del'} ${day} a las ${hr} en CS Nails${dom?' (a domicilio)':''}. Si necesitas cambiarla, avísame por aquí. ¡Te espero!`}}
+const MSG0={
+ ok:'Hola {nombre}, te confirmo tu cita en CS Nails:\n• {dia}, {hora}\n• {servicio}\n• {lugar}\n¡Te espero!',
+ rec:'Hola {nombre}, te recuerdo tu cita {cuando} a las {hora} en CS Nails. Si necesitas cambiarla, avísame por aquí. ¡Te espero!',
+ no:'Hola {nombre}, una disculpa: el horario del {dia} a las {hora} ya no está disponible. ¿Te acomoda otro día? Puedes ver los horarios libres en cs-nails.vercel.app'};
+const msgT=k=>((typeof site!=='undefined'&&site.msgs&&site.msgs[k])||MSG0[k]);
+function rqTexts(r){const d=rqWhen(r),day=`${DN[r.d]} ${d.getDate()} de ${MO[d.getMonth()]}`,hr=fmt(r.t),dom=r.place==='A domicilio',lbl=dayLbl(d),
+ v={nombre:String(r.name||'').split(' ')[0],dia:day,hora:hr,servicio:r.service,lugar:dom?'A domicilio (con costo extra)':'En estudio',cuando:lbl==='Mañana'?'de mañana':lbl==='Hoy'?'de hoy':'del '+day.toLowerCase()},
+ fill=t=>t.replace(/\{(nombre|dia|hora|servicio|lugar|cuando)\}/g,(_,k)=>v[k]);
+ return{when:`${day} · ${hr}`,ok:fill(msgT('ok')),no:fill(msgT('no')),rec:fill(msgT('rec'))}}
 function drawReqs(){const now=new Date(),p=reqs.filter(r=>r.status==='pendiente').sort((a,b)=>rqWhen(a)-rqWhen(b)),
  up=reqs.filter(r=>r.status==='confirmada'&&rqWhen(r)>=new Date(now-3*36e5)).sort((a,b)=>rqWhen(a)-rqWhen(b)),
  o=reqs.filter(r=>r.status==='rechazada'||(r.status==='confirmada'&&rqWhen(r)<new Date(now-3*36e5))).slice(0,15);
@@ -853,7 +863,7 @@ function drawReqs(){const now=new Date(),p=reqs.filter(r=>r.status==='pendiente'
    :r.status==='confirmada'&&rqWhen(r)>=now?`<a class="btn ok" href="${esc(waTo(r.phone,T.rec))}" target="_blank" rel="noopener">Mandar recordatorio</a>`
    :r.status==='rechazada'?`<a class="btn soft" href="${esc(waTo(r.phone,T.no))}" target="_blank" rel="noopener">Avisarle</a><button class="btn soft" data-del="${esc(r.id)}">Borrar</button>`
    :`<button class="btn soft" data-del="${esc(r.id)}">Borrar</button>`;
-  return`<div class="req ${esc(r.status)}"><div class="rq1"><b>${esc(r.name)}</b><span class="rs ${lbl?'hot':''}">${lbl||(r.status==='pendiente'?'Pendiente':r.status==='confirmada'?'Confirmada':'Rechazada')}</span></div><p class="rw">${T.when}</p><p>${esc(r.service)} · ${esc(r.place)}${r.address?' · '+esc(r.address.replace(MAPRE,'').replace(/( · )+$/,'').replace(/^ · /,'')):''}</p>${r.notes?`<p>“${esc(r.notes)}”</p>`:''}${r.ref_path&&refUrls[r.ref_path]?`<a class="rqimg" href="${esc(refUrls[r.ref_path])}" target="_blank" rel="noopener"><img src="${esc(refUrls[r.ref_path])}" alt="Foto de referencia de ${esc(r.name)}"></a>`:''}<p>WhatsApp: ${esc(r.phone)}</p>
+  return`<div class="req ${esc(r.status)}"><div class="rq1"><b>${esc(r.name)}</b><span class="rs ${lbl?'hot':''}">${lbl||(r.status==='pendiente'?'Pendiente':r.status==='confirmada'?'Confirmada':'Rechazada')}</span></div><p class="rw">${T.when}</p><p>${esc(r.service)} · ${esc(r.place)}${(()=>{const t=String(r.address||'').replace(MAPRE,'').split(' · ').map(x=>x.trim()).filter(Boolean).join(' · ');return t?' · '+esc(t):(mapOf(r.address)?' · ubicación en el mapa':'')})()}</p>${r.notes?`<p>“${esc(r.notes)}”</p>`:''}${r.ref_path&&refUrls[r.ref_path]?`<a class="rqimg" href="${esc(refUrls[r.ref_path])}" target="_blank" rel="noopener"><img src="${esc(refUrls[r.ref_path])}" alt="Foto de referencia de ${esc(r.name)}"></a>`:''}<p>WhatsApp: ${esc(r.phone)}</p>
   <div class="row">${btns}${r.status==='pendiente'?`<a class="btn soft" href="${esc(waTo(r.phone,'Hola '+r.name+', '))}" target="_blank" rel="noopener">Escribirle</a>`:''}${mp?`<a class="btn soft" href="${esc(mp)}" target="_blank" rel="noopener">Ver en mapa</a>`:''}</div></div>`};
  $('rqP').innerHTML=p.length?p.map(card).join(''):'<p class="small">No hay citas por confirmar.</p>';
  $('rqU').innerHTML=up.length?up.map(card).join(''):'<p class="small">Aquí salen las citas confirmadas que vienen, con botón para mandar recordatorio.</p>';
@@ -866,11 +876,12 @@ $('tR').addEventListener('click',async e=>{const b=e.target.closest('button,a[da
 /* ---------- ajustes de la página: promoción y reglas ---------- */
 let site={promo:{on:false,text:''},rules:[]};
 function drawSite(){const p=site.promo||{};$('promo').classList.toggle('hide',!(p.on&&p.text));$('promoT').textContent=p.text||'';drawRules();
- if(admin&&!$('tA').dataset.dirty){$('prOn').checked=!!p.on;$('prT').value=p.text||'';$('ruT').value=(site.rules||[]).join('\n')}}
+ if(admin&&!$('tA').dataset.dirty){$('prOn').checked=!!p.on;$('prT').value=p.text||'';$('ruT').value=(site.rules||[]).join('\n');$('msOk').value=msgT('ok');$('msRec').value=msgT('rec');$('msNo').value=msgT('no')}if(admin&&reqs.length)drawReqs()}
 function drawRules(){const r=(site.rules||[]).filter(Boolean),h=r.map(x=>`<li>${esc(x)}</li>`).join('');
  $('rulesBox').classList.toggle('hide',!r.length);$('rules').innerHTML=h;$('shRules').classList.toggle('hide',!r.length);$('shRl').innerHTML=h}
-['prOn','prT','ruT'].forEach(i=>$(i).addEventListener('input',()=>{$('tA').dataset.dirty='1';$('siteM').textContent='Cambios sin guardar'}));
-$('siteSv').onclick=async()=>{const n={promo:{on:$('prOn').checked,text:$('prT').value.trim()},rules:$('ruT').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,10)};
+['prOn','prT','ruT','msOk','msRec','msNo'].forEach(i=>$(i).addEventListener('input',()=>{$('tA').dataset.dirty='1';$('siteM').textContent='Cambios sin guardar'}));
+$('msReset').onclick=()=>{$('msOk').value=MSG0.ok;$('msRec').value=MSG0.rec;$('msNo').value=MSG0.no;$('tA').dataset.dirty='1';$('siteM').textContent='Cambios sin guardar'};
+$('siteSv').onclick=async()=>{const n={promo:{on:$('prOn').checked,text:$('prT').value.trim()},rules:$('ruT').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,10),msgs:{ok:$('msOk').value.trim()||MSG0.ok,rec:$('msRec').value.trim()||MSG0.rec,no:$('msNo').value.trim()||MSG0.no}};
  $('siteM').textContent='Guardando…';try{await db.doc('meta/site').set(n);site=n;delete $('tA').dataset.dirty;$('siteM').textContent='Guardado ✓';drawSite()}catch(e){$('siteM').textContent='No se pudo guardar.'}};
 
 /* ---------- mis citas (se guardan en el teléfono de la clienta) ---------- */
