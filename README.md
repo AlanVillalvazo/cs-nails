@@ -1,12 +1,17 @@
 # CS Nails · Cristina Silva
 
 Página de citas y catálogo de CS Nails (Jáuregui, Allende, N.L).
-Se publica en Vercel desde este repositorio.
+Se publica en Vercel: https://cs-nails.vercel.app
 
 ## Archivos
-- `index.html` — toda la página: agenda semanal, catálogo por servicio, pedir cita por WhatsApp y panel de Cristina.
-- `cat/` — fotos iniciales del catálogo (tomadas de su Instagram).
+- `index.html` — toda la página: agenda semanal, catálogo por servicio, apartar cita y panel de Cristina.
+- `lib/supabase.js` — librería de Supabase (2.119.2), guardada aquí para que abra sin señal.
+- `supabase/tablas.sql` — tablas, permisos y funciones de la base de datos.
+- `cat/` — fotos iniciales del catálogo.
+- `sw.js`, `manifest.webmanifest`, `icon-*.png` — permiten instalarla como app.
 
-## Estado
-Versión de prueba: los cambios del panel se guardan solo en ese teléfono. Entrada al panel: tocar el logo 5 veces (o abrir con #cristina) y escribir el PIN.
-Siguiente paso: conectar Supabase para que horarios y fotos se vean en todos los teléfonos.
+## Cómo funciona
+- Los horarios y el catálogo viven en Supabase: todas las clientas ven lo mismo.
+- La clienta aparta un horario: queda **pendiente** al instante (función `pedir_cita`), máximo 2 pendientes por número.
+- Cristina entra tocando el logo 5 veces (o con `#cristina`) con su correo y contraseña, y confirma o rechaza en la pestaña **Citas**.
+- Solo las cuentas en la tabla `admins` pueden cambiar algo.

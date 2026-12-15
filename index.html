@@ -216,11 +216,13 @@ button,a,.logo,.slot,.cc,.ph,.chip{touch-action:manipulation}
 <div class="sheet hide" id="pinS" role="dialog" aria-modal="true" aria-labelledby="pinT">
  <div class="card" style="text-align:center">
   <h3 id="pinT">Hola, Cristina</h3>
-  <p class="when" id="pinW" style="margin-bottom:6px">Escribe tu PIN</p>
-  <input id="pinA" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••" aria-label="PIN" style="text-align:center;font-size:28px;letter-spacing:.4em">
-  <input id="pinB" class="hide" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="Repite tu PIN" aria-label="Repite tu PIN" style="text-align:center;font-size:22px;letter-spacing:.2em;margin-top:10px">
+  <p class="when" id="pinW" style="margin-bottom:10px">Entra con tu correo y contraseña</p>
+  <input id="pinE" type="email" autocomplete="username" placeholder="Correo" aria-label="Correo">
+  <input id="pinA" type="password" autocomplete="current-password" placeholder="Contraseña" aria-label="Contraseña" style="margin-top:10px">
+  <input id="pinB" class="hide" type="password" autocomplete="new-password" placeholder="Repite la contraseña" aria-label="Repite la contraseña" style="margin-top:10px">
   <p class="small" id="pinM" style="min-height:20px"></p>
   <div class="row"><button class="btn soft" id="pinX">Cancelar</button><button class="btn main" id="pinOk">Entrar</button></div>
+  <button class="tagb" id="pinF" style="text-align:center;width:100%;margin-top:12px;min-height:40px">¿Olvidaste tu contraseña?</button>
  </div>
 </div>
 <style>
@@ -244,10 +246,13 @@ input,select,textarea{width:100%;border:2px solid #e5d6cc;border-radius:12px;pad
 </style>
 <div class="sheet hide" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
  <div class="card">
+  <div id="shF">
   <h3 id="shT">Tu cita</h3>
   <div class="when" id="shW"></div>
   <label for="fN">Tu nombre</label>
   <input id="fN" autocomplete="name" placeholder="Nombre y apellido">
+  <label for="fW">Tu WhatsApp</label>
+  <input id="fW" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="10 dígitos, ej. 826 123 4567">
   <label>Servicio</label>
   <div class="chips" id="fS"></div>
   <label>¿Dónde?</label>
@@ -257,17 +262,30 @@ input,select,textarea{width:100%;border:2px solid #e5d6cc;border-radius:12px;pad
   <textarea id="fT" rows="2" placeholder="Ej. francés con brillos, largo medio, retiro"></textarea>
   <div class="row">
    <button class="btn soft" id="shX">Cancelar</button>
-   <a class="btn main" id="shGo" href="#" target="_blank" rel="noopener" aria-disabled="true">Enviar por WhatsApp</a>
+   <button class="btn main" id="shGo" aria-disabled="true">Apartar mi cita</button>
   </div>
-  <p class="small" id="shM">Tu cita queda apartada cuando Cristina te confirme.</p>
+  <p class="small" id="shM">Tu horario queda apartado y Cristina te confirma por WhatsApp.</p>
+  </div>
+  <div id="shOk" class="hide" style="text-align:center">
+   <h3>¡Listo!</h3>
+   <p class="when" id="okW"></p>
+   <p style="margin:0 0 6px">Tu horario quedó apartado. Cristina te confirmará por WhatsApp.</p>
+   <p class="small" style="margin:0 0 12px">Para que te confirme más rápido, mándale tu mensaje:</p>
+   <a class="btn ok" id="okWa" href="#" target="_blank" rel="noopener" style="width:100%">Avisar a Cristina por WhatsApp</a>
+   <button class="btn soft" id="okX" style="width:100%;margin-top:10px">Cerrar</button>
+  </div>
  </div>
 </div>
 
 <style>
 .admin{background:var(--cream);padding:30px 0 80px;margin-top:10px}
 .admin h2{font:clamp(44px,10vw,62px)/1 'Monsieur La Doulaise',cursive;color:var(--wine);margin:0;font-weight:400}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#ecdfd6;border-radius:99px;padding:4px;margin:16px 0 20px;position:sticky;top:8px;z-index:6}
-.seg button{border:0;background:transparent;border-radius:99px;min-height:44px;font-weight:800;color:var(--wine)}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#ecdfd6;border-radius:99px;padding:4px;margin:16px 0 20px;position:sticky;top:8px;z-index:6}
+.seg button{border:0;background:transparent;border-radius:99px;min-height:44px;font-weight:800;font-size:14px;color:var(--wine);padding:0 4px}
+.req{background:#fff;border-radius:16px;padding:14px;border-left:6px solid var(--pink);margin-bottom:10px}.req.pendiente{border-left-color:var(--hot)}.req.confirmada{border-left-color:var(--olive)}.req.rechazada{opacity:.6}
+.rq1{display:flex;justify-content:space-between;gap:8px;align-items:center}.rq1 b{font-size:17px;color:var(--wine)}.rs{font-size:12px;font-weight:800;background:#f6e3e7;color:var(--wine);border-radius:99px;padding:2px 10px}
+.req p{margin:2px 0;font-size:14px}.req .rw{font:italic 600 22px 'Cormorant Garamond',serif;color:var(--green)}.req .row{margin-top:10px}.req .btn{min-height:42px;padding:8px 14px;font-size:14px}
+.rh{font:italic 600 26px 'Cormorant Garamond',serif;color:var(--green);margin:18px 0 8px}
 .seg button[aria-selected=true]{background:var(--wine);color:var(--cream)}
 .wkn{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
 .wkn b{font:italic 600 24px/1.1 'Cormorant Garamond',serif;color:var(--green);text-align:center}
@@ -288,6 +306,7 @@ input,select,textarea{width:100%;border:2px solid #e5d6cc;border-radius:12px;pad
 .stt{border:0;border-radius:12px;min-height:44px;font:700 12px 'Libre Baskerville',serif;letter-spacing:.02em}
 .stt.free{background:#e3ead0;color:var(--green)}
 .stt.busy{background:#f6dbe1;color:var(--wine)}
+.stt.pend{background:#fde9c9;color:#8a5200}
 .x{border:0;background:transparent;color:#b5a99d;font-size:24px;min-height:44px;border-radius:12px}
 .x:hover{background:#f6e3e7;color:var(--wine)}
 .tagr{grid-column:1/-1;display:flex;gap:8px;align-items:center}
@@ -319,9 +338,9 @@ input,select,textarea{width:100%;border:2px solid #e5d6cc;border-radius:12px;pad
 <section class="admin hide" id="admin">
  <div class="wrap">
   <h2>Panel de Cristina</h2>
-  <p class="small">Versión de prueba: lo que cambies aquí se guarda solo en este teléfono.</p>
-  <div class="quick"><button class="mini" id="pinCh">Cambiar PIN</button><button class="mini" id="admOut">Salir del panel</button></div>
-  <div class="seg" role="tablist" id="seg"><button role="tab" data-t="tH" aria-selected="true">Horarios</button><button role="tab" data-t="tC" aria-selected="false">Catálogo</button><button role="tab" data-t="tS" aria-selected="false">Historia</button></div>
+  <p class="small">Lo que cambies aquí se ve al momento en el teléfono de todas tus clientas.</p>
+  <div class="quick"><button class="mini" id="pinCh">Cambiar contraseña</button><button class="mini" id="admOut">Salir del panel</button></div>
+  <div class="seg" role="tablist" id="seg"><button role="tab" data-t="tH" aria-selected="true">Horarios</button><button role="tab" data-t="tC" aria-selected="false">Catálogo</button><button role="tab" data-t="tS" aria-selected="false">Historia</button><button role="tab" data-t="tR" aria-selected="false" id="segR">Citas</button></div>
 
   <div id="tH">
    <div class="wkn"><button class="nav" id="aPrev" aria-label="Semana anterior">‹</button><b id="aRg"></b><button class="nav" id="aNext" aria-label="Semana siguiente">›</button></div>
@@ -343,6 +362,14 @@ input,select,textarea{width:100%;border:2px solid #e5d6cc;border-radius:12px;pad
    <div class="agg" id="ag"></div>
   </div>
 
+  <div id="tR" class="hide">
+   <p class="msg" id="rqM"></p>
+   <div class="rh">Por confirmar</div>
+   <div id="rqP"><p class="small">Cargando…</p></div>
+   <div class="rh">Recientes</div>
+   <div id="rqO"></div>
+  </div>
+
   <div id="tS" class="hide">
    <label>Estilo</label>
    <div class="chips" id="th"></div>
@@ -357,22 +384,35 @@ input,select,textarea{width:100%;border:2px solid #e5d6cc;border-radius:12px;pad
  </div>
 </section>
 
+<script src="/lib/supabase.js"></script>
 <script>
-(()=>{const P='csn:';const G=k=>{try{return JSON.parse(localStorage.getItem(P+k))}catch(e){return null}};const S=(k,v)=>localStorage.setItem(P+k,JSON.stringify(v));
-const subs={};const on=(k,f)=>(subs[k]=subs[k]||new Set()).add(f);const off=(k,f)=>subs[k]&&subs[k].delete(f);
-const emit=p=>{const c=p.split('/').slice(0,-1).join('/');[p,c].forEach(k=>subs[k]&&subs[k].forEach(f=>f()))};
-const snap=p=>{const v=G('doc:'+p);return{id:p.split('/').pop(),exists:v!=null,metadata:{fromCache:false},data:()=>v}};
-const idx=(p,add)=>{const a=p.split('/'),id=a.pop(),c=a.join('/');let l=G('col:'+c)||[];l=l.filter(x=>x!==id);if(add)l.push(id);S('col:'+c,l)};
-const db={doc:p=>({get:async()=>snap(p),set:async v=>{S('doc:'+p,v);idx(p,1);emit(p)},delete:async()=>{localStorage.removeItem(P+'doc:'+p);idx(p,0);emit(p)},onSnapshot:cb=>{const f=()=>cb(snap(p));on(p,f);setTimeout(f);return()=>off(p,f)}}),
- collection:c=>({onSnapshot:cb=>{const f=()=>cb({docs:(G('col:'+c)||[]).map(id=>snap(c+'/'+id)).filter(x=>x.exists)});on(c,f);setTimeout(f);return()=>off(c,f)}})};
-if(!G('seeded')){S('doc:weeks/2026-12-14',{"note":"Domicilio con costo extra","days":[{"on":true,"slots":[{"t":"08:00","s":"libre","tag":""},{"t":"11:00","s":"libre","tag":""},{"t":"15:00","s":"libre","tag":""},{"t":"18:00","s":"libre","tag":""}]},{"on":true,"slots":[{"t":"08:00","s":"libre","tag":""},{"t":"13:00","s":"libre","tag":"Gel"},{"t":"15:00","s":"agendada","tag":""},{"t":"18:00","s":"agendada","tag":""}]},{"on":true,"slots":[{"t":"08:00","s":"libre","tag":""},{"t":"11:00","s":"libre","tag":""},{"t":"15:00","s":"libre","tag":""},{"t":"18:00","s":"libre","tag":""}]},{"on":true,"slots":[{"t":"08:00","s":"libre","tag":""},{"t":"11:00","s":"libre","tag":""},{"t":"15:00","s":"libre","tag":""},{"t":"18:00","s":"libre","tag":""}]},{"on":true,"slots":[{"t":"08:00","s":"libre","tag":""},{"t":"11:00","s":"libre","tag":""},{"t":"14:00","s":"libre","tag":""},{"t":"18:00","s":"agendada","tag":""}]},{"on":false,"slots":[{"t":"09:00","s":"libre","tag":""},{"t":"12:00","s":"libre","tag":""}]}]});idx('weeks/2026-12-14',1);S('seeded',1)}
-const ADMIN=G('admin')===1;
-window.blobSrc=id=>G('asset:'+id)||'';
-const assets={upload:f=>new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const m=900,r=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*r;c.height=img.height*r;c.getContext('2d').drawImage(img,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',.8),id='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);try{S('asset:'+id,u);res({id,url:u})}catch(e){rej(new Error('Ya no cabe más en la memoria de prueba de este teléfono'))}};img.onerror=()=>rej(new Error('No se pudo leer la foto'));img.src=URL.createObjectURL(f)}),delete:async id=>localStorage.removeItem(P+'asset:'+id)};
+/* Conexión con Supabase. La clave "publishable" es pública: se puede poner aquí sin problema. */
+(()=>{const SB_URL='https://mjxdpxvnmjjpnvaryxsk.supabase.co',SB_KEY='sb_publishable_3DlNbSsOZscWgJvcqWoohQ_V37bvYKM';
+if(!window.supabase){window.claude={use:async()=>null};return}
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});window.sb=sb;
+const split=p=>{const a=p.split('/');return{t:a[0],id:a[1]}};
+const snap=(id,v)=>({id,exists:v!=null,metadata:{fromCache:false},data:()=>v});
+const rowData=(t,r)=>!r?null:(t==='catalog'?{asset:r.path,title:r.title,cat:r.cat,at:r.at}:r.data);
+const subs={weeks:new Set(),catalog:new Set(),meta:new Set()};const emit=t=>subs[t]&&subs[t].forEach(f=>f());
+async function getDoc(p){const{t,id}=split(p);const{data,error}=await sb.from(t).select('*').eq('id',id).maybeSingle();if(error)throw error;return snap(id,rowData(t,data))}
+async function setDoc(p,v){const{t,id}=split(p);const row=t==='catalog'?{id,title:v.title,cat:v.cat,path:v.asset,at:v.at}:{id,data:v};const{error}=await sb.from(t).upsert(row);if(error)throw error;emit(t)}
+async function delDoc(p){const{t,id}=split(p);const{error}=await sb.from(t).delete().eq('id',id);if(error)throw error;emit(t)}
+const db={doc:p=>({get:()=>getDoc(p),set:v=>setDoc(p,v),delete:()=>delDoc(p),
+  onSnapshot:(cb,err)=>{const{t}=split(p);let on=true;const f=()=>getDoc(p).then(s=>on&&cb(s)).catch(e=>on&&err&&err(e));subs[t].add(f);f();return()=>{on=false;subs[t].delete(f)}}}),
+ collection:c=>({onSnapshot:(cb,err)=>{let on=true;const f=async()=>{const{data,error}=await sb.from(c).select('*');if(!on)return;if(error){err&&err(error);return}cb({docs:data.map(r=>snap(r.id,rowData(c,r)))})};subs[c].add(f);f();return()=>{on=false;subs[c].delete(f)}}})};
+let ch=sb.channel('cambios');['weeks','catalog','meta'].forEach(t=>{ch=ch.on('postgres_changes',{event:'*',schema:'public',table:t},()=>emit(t))});ch.subscribe();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)Object.keys(subs).forEach(emit)});
+setInterval(()=>{if(!document.hidden)emit('weeks')},60000);
+window.blobSrc=path=>sb.storage.from('catalogo').getPublicUrl(path).data.publicUrl;
+const shrink=f=>new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const m=1400,r=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(new Error('No se pudo leer la foto')),'image/jpeg',.85)};img.onerror=()=>rej(new Error('No se pudo leer la foto'));img.src=URL.createObjectURL(f)});
+const assets={upload:async f=>{const blob=await shrink(f);const path='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+'.jpg';const{error}=await sb.storage.from('catalogo').upload(path,blob,{contentType:'image/jpeg',cacheControl:'31536000'});if(error)throw error;return{id:path,url:blobSrc(path)}},
+ delete:async path=>{await sb.storage.from('catalogo').remove([path])}};
 const downloads={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.appendChild(a);a.click();a.remove()}};
-const user={isOwner:async()=>ADMIN,canEdit:async()=>ADMIN};
+window.ADMIN=false;
+const ready=(async()=>{try{const{data:{session}}=await sb.auth.getSession();if(session){const{data}=await sb.rpc('is_admin');window.ADMIN=data===true}}catch(e){}return window.ADMIN})();
+window.adminReady=ready;
+const user={isOwner:()=>ready,canEdit:()=>ready};
 window.claude={use:async n=>({db,user,assets,downloads})[n]||null};
-window.toggleAdmin=()=>{S('admin',ADMIN?0:1);location.reload()};
 })();
 </script>
 <script>
@@ -410,7 +450,7 @@ function render(){
   return`<div class="day"><div class="dn">${DS[i]}<small>${dt.getDate()} ${MO[dt.getMonth()].slice(0,3)}</small></div><div class="slots">${d.slots.map((s,j)=>{
    const[h,m]=s.t.split(':').map(Number);const past=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),h,m)<now;
    const busy=s.s!=='libre';const cls=busy?'busy':past?'past':'free';
-   return`<button class="slot ${cls}" data-d="${i}" data-s="${j}" ${busy||past?'disabled':''} aria-label="${DN[i]} ${fmt(s.t)} ${busy?'agendada':'disponible'}">${s.tag?`<span class="tg">${esc(s.tag).toUpperCase()}</span>`:''}<span class="st">${busy?'AGENDADA':'DISPONIBLE'}</span><span class="tm">${fmt(s.t)}</span></button>`}).join('')}</div></div>`}).join('')||`<div class="empty"><b>Semana sin horarios</b>Revisa la siguiente semana.</div>`;
+   return`<button class="slot ${cls}" data-d="${i}" data-s="${j}" ${busy||past?'disabled':''} aria-label="${DN[i]} ${fmt(s.t)} ${busy?'agendada':'disponible'}">${s.tag?`<span class="tg">${esc(s.tag).toUpperCase()}</span>`:''}<span class="st">${busy?(s.s==='pendiente'?'APARTADA':'AGENDADA'):'DISPONIBLE'}</span><span class="tm">${fmt(s.t)}</span></button>`}).join('')}</div></div>`}).join('')||`<div class="empty"><b>Semana sin horarios</b>Revisa la siguiente semana.</div>`;
  $('note').textContent=w.note||'';
 }
 $('days').addEventListener('click',e=>{const b=e.target.closest('.slot.free');if(!b)return;openSheet(+b.dataset.d,+b.dataset.s)});
@@ -419,15 +459,16 @@ function go(n){if(dirty&&!confirmLeave())return;wkKey=key(addD(parse(wkKey),n));
 function confirmLeave(){$('dt').textContent='Guarda o descarta los cambios antes de cambiar de semana';$('dt').scrollIntoView({block:'center'});return false}
 
 /* ---------- booking sheet ---------- */
-const form={n:'',s:'',p:'Estudio',a:'',t:''};
+const form={n:'',w:'',s:'',p:'Estudio',a:'',t:''};
 function chips(el,list,val,cb){el.innerHTML=list.map(x=>`<button class="chip" aria-pressed="${x===val}" data-v="${esc(x)}">${esc(x)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('.chip');if(b)cb(b.dataset.v)}}
 function openSheet(d,s){pick={d,s};const dt=addD(parse(wkKey),d);$('shW').textContent=`${DN[d]} ${dt.getDate()} de ${MO[dt.getMonth()]} · ${fmt(week.days[d].slots[s].t)}`;
- try{form.n=localStorage.getItem('csn_name')||form.n}catch(e){}
- $('fN').value=form.n;$('fT').value=form.t;$('shM').textContent='Tu cita queda apartada cuando Cristina te confirme.';drawSheet();$('sheet').classList.remove('hide');pushL('sheet');setTimeout(()=>$('fN').focus(),50)}
+ try{form.n=localStorage.getItem('csn_name')||form.n;form.w=localStorage.getItem('csn_tel')||form.w}catch(e){}
+ $('shF').classList.remove('hide');$('shOk').classList.add('hide');$('fN').value=form.n;$('fW').value=form.w;$('fT').value=form.t;$('shM').textContent='Tu horario queda apartado y Cristina te confirma por WhatsApp.';drawSheet();$('sheet').classList.remove('hide');pushL('sheet');setTimeout(()=>$('fN').focus(),50)}
 function drawSheet(){chips($('fS'),SERV,form.s,v=>{form.s=v;drawSheet()});chips($('fP'),['Estudio','A domicilio'],form.p,v=>{form.p=v;drawSheet()});$('addrBox').classList.toggle('hide',form.p!=='A domicilio');upd()}
-function msg(){const dt=addD(parse(wkKey),pick.d);return`Hola Cristina, quiero agendar una cita:\n• ${DN[pick.d]} ${dt.getDate()} de ${MO[dt.getMonth()]}, ${fmt(week.days[pick.d].slots[pick.s].t)}\n• Servicio: ${form.s}\n• ${form.p==='A domicilio'?'A domicilio: '+(form.a||'(dirección por confirmar)'):'En estudio'}\n• Nombre: ${form.n}${form.t?'\n• Diseño: '+form.t:''}`}
-function upd(){form.n=$('fN').value.trim();form.a=$('fA').value.trim();form.t=$('fT').value.trim();const ok=form.n&&form.s;$('shGo').setAttribute('aria-disabled',ok?'false':'true');$('shGo').href=ok?`https://wa.me/${WA}?text=${encodeURIComponent(msg())}`:'#'}
-['fN','fA','fT'].forEach(i=>$(i).addEventListener('input',upd));
+function msg(){const dt=addD(parse(wkKey),pick.d);return`Hola Cristina, aparté una cita en tu página:\n• ${DN[pick.d]} ${dt.getDate()} de ${MO[dt.getMonth()]}, ${fmt(week.days[pick.d].slots[pick.s].t)}\n• Servicio: ${form.s}\n• ${form.p==='A domicilio'?'A domicilio: '+(form.a||'(dirección por confirmar)'):'En estudio'}\n• Nombre: ${form.n}${form.t?'\n• Diseño: '+form.t:''}`}
+const digits=v=>v.replace(/\D/g,'');
+function upd(){form.n=$('fN').value.trim();form.w=$('fW').value.trim();form.a=$('fA').value.trim();form.t=$('fT').value.trim();const ok=form.n.length>1&&digits(form.w).length>=10&&form.s;$('shGo').setAttribute('aria-disabled',ok?'false':'true')}
+['fN','fW','fA','fT'].forEach(i=>$(i).addEventListener('input',upd));
 /* botón de atrás del teléfono: cierra la ventana abierta en vez de salir de la página */
 const L=[];const HIDE={sheet:()=>$('sheet').classList.add('hide'),pn:()=>{openK=null;$('pn').classList.add('hide');document.body.style.overflow=''},lb:()=>$('lb').classList.add('hide'),pin:()=>$('pinS').classList.add('hide')};window.pushL=(...a)=>pushL(...a);window.popUI=(...a)=>popUI(...a);
 function pushL(n){if(L.includes(n))return;L.push(n);history.pushState({d:L.length},'')}
@@ -436,8 +477,16 @@ addEventListener('popstate',e=>{const d=(e.state&&e.state.d)||0;while(L.length>d
 function close(){popUI('sheet')}
 $('shX').onclick=close;$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-$('shGo').addEventListener('click',()=>{if($('shGo').getAttribute('aria-disabled')==='true')return;try{localStorage.setItem('csn_name',form.n)}catch(e){}
- $('shM').textContent='Se abrió WhatsApp con tu mensaje. Envíalo y espera la confirmación.'});
+$('shGo').addEventListener('click',async()=>{const b=$('shGo');if(b.getAttribute('aria-disabled')==='true'){$('shM').textContent=!form.n?'Escribe tu nombre.':digits(form.w).length<10?'Escribe tu WhatsApp a 10 dígitos.':!form.s?'Elige un servicio.':'';return}
+ try{localStorage.setItem('csn_name',form.n);localStorage.setItem('csn_tel',form.w)}catch(e){}
+ const t=week.days[pick.d].slots[pick.s].t,dt=addD(parse(wkKey),pick.d),wa=`https://wa.me/${WA}?text=${encodeURIComponent(msg())}`;
+ if(!window.sb){location.href=wa;return}
+ b.disabled=true;$('shM').textContent='Apartando tu horario…';
+ const{error}=await sb.rpc('pedir_cita',{p_wk:wkKey,p_d:pick.d,p_t:t,p_name:form.n,p_phone:form.w,p_service:form.s,p_place:form.p,p_address:form.a||null,p_notes:form.t||null});
+ b.disabled=false;
+ if(error){const m=error.message||'';$('shM').textContent=/ocupado/.test(m)?'Alguien acaba de apartar este horario. Elige otro, por favor.':/limite/.test(m)?'Ya tienes 2 citas pendientes. Espera a que Cristina las confirme.':/pasado/.test(m)?'Ese horario ya pasó. Elige otro.':/telefono/.test(m)?'Revisa tu WhatsApp: deben ser 10 dígitos.':'No se pudo apartar. Revisa tu internet e intenta de nuevo.';return}
+ form.t='';$('okW').textContent=`${DN[pick.d]} ${dt.getDate()} de ${MO[dt.getMonth()]} · ${fmt(t)}`;$('okWa').href=wa;$('shF').classList.add('hide');$('shOk').classList.remove('hide')});
+$('okX').onclick=close;
 
 /* ---------- data ---------- */
 let timer;
@@ -456,7 +505,7 @@ function drawEd(){if(!draft)return;const mk=parse(wkKey);$('aRg').textContent=ra
   const sum=!d.on?'Cerrado':`${d.slots.length} horario${d.slots.length===1?'':'s'}${bk?` · ${bk} agendada${bk>1?'s':''}`:''}`;
   return`<div class="edd ${op?'open':''} ${d.on?'':'off'}"><button class="edh" data-a="open" data-d="${i}" aria-expanded="${op}"><b>${DN[i]} ${dt.getDate()}</b><span class="sum">${sum}</span><span class="chev">›</span></button>
   ${op?`<div class="edb"><label class="sw">Abierto este día<input type="checkbox" data-a="on" data-d="${i}" ${d.on?'checked':''}></label>
-  ${d.on?d.slots.map((s,j)=>{const k=i+'-'+j,tg=s.tag||tagO.has(k);return`<div class="er"><input type="time" value="${esc(s.t)}" data-a="t" data-d="${i}" data-s="${j}" aria-label="Hora"><button class="stt ${s.s==='libre'?'free':'busy'}" data-a="st" data-d="${i}" data-s="${j}">${s.s==='libre'?'DISPONIBLE':'AGENDADA'}</button><button class="x" data-a="rm" data-d="${i}" data-s="${j}" aria-label="Quitar horario">×</button>
+  ${d.on?d.slots.map((s,j)=>{const k=i+'-'+j,tg=s.tag||tagO.has(k);return`<div class="er"><input type="time" value="${esc(s.t)}" data-a="t" data-d="${i}" data-s="${j}" aria-label="Hora"><button class="stt ${s.s==='libre'?'free':s.s==='pendiente'?'pend':'busy'}" data-a="st" data-d="${i}" data-s="${j}">${s.s==='libre'?'DISPONIBLE':s.s==='pendiente'?'PENDIENTE':'AGENDADA'}</button><button class="x" data-a="rm" data-d="${i}" data-s="${j}" aria-label="Quitar horario">×</button>
   ${tg?`<div class="tagr"><input value="${esc(s.tag)}" placeholder="Etiqueta, ej. GEL" data-a="tag" data-d="${i}" data-s="${j}" aria-label="Etiqueta"></div>`:`<button class="tagb" data-a="tg" data-d="${i}" data-s="${j}">+ Etiqueta</button>`}</div>`}).join('')+`<button class="add" data-a="add" data-d="${i}">+ Agregar horario</button>`:''}</div>`:''}</div>`}).join('');
  $('nt').value=draft.note||''}
 function mark(){dirty=true;$('dt').textContent='Cambios sin guardar'}
@@ -465,14 +514,14 @@ $('ed').addEventListener('input',e=>{const el=e.target,a=el.dataset.a,d=+el.data
 $('ed').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=+b.dataset.d,j=+b.dataset.s,a=b.dataset.a;
  if(a==='open'){openD.has(d)?openD.delete(d):openD.add(d);drawEd();return}
  if(a==='tg'){tagO.add(d+'-'+j);drawEd();const i=$('ed').querySelector(`input[data-a=tag][data-d="${d}"][data-s="${j}"]`);if(i)i.focus();return}
- if(a==='st'){const s=draft.days[d].slots[j];s.s=s.s==='libre'?'agendada':'libre'}
+ if(a==='st'){const s=draft.days[d].slots[j];s.s=s.s==='agendada'?'libre':'agendada'}
  else if(a==='add'){const sl=draft.days[d].slots;const last=sl[sl.length-1]?.t||'05:00';const h=Math.min(21,+last.split(':')[0]+3);sl.push({t:`${pad(h)}:00`,s:'libre',tag:''})}
  else if(a==='rm'){draft.days[d].slots.splice(j,1);tagO.clear()}else return;mark();drawEd()});
 $('nt').addEventListener('input',e=>{draft.note=e.target.value;mark()});
 $('tpl').onclick=()=>{const n=draft.note;draft=blank();draft.note=n||draft.note;mark();drawEd()};
 $('cpy').onclick=async()=>{try{const s=await db.doc('weeks/'+key(addD(parse(wkKey),-7))).get();if(!s.exists){$('dt').textContent='La semana anterior no tiene horarios guardados';return}const p=JSON.parse(JSON.stringify(s.data()));p.days.forEach(d=>d.slots.forEach(x=>{x.s='libre'}));draft=p;mark();drawEd()}catch(e){$('dt').textContent='No se pudo leer la semana anterior'}};
 $('sv').onclick=async()=>{draft.days.forEach(d=>d.slots.sort((a,b)=>a.t.localeCompare(b.t)));$('sv').disabled=true;$('dt').textContent='Guardando…';
- try{await db.doc('weeks/'+wkKey).set(draft);dirty=false;$('dt').textContent='Guardado ✓';drawEd()}catch(e){$('dt').textContent='No se pudo guardar. Intenta de nuevo.'}$('sv').disabled=false};
+ try{try{const c=await db.doc('weeks/'+wkKey).get();if(c.exists){const sv=c.data();draft.days.forEach((d,i)=>d.slots.forEach(x=>{const o=sv.days[i]&&sv.days[i].slots.find(y=>y.t===x.t);if(o&&o.s==='pendiente'&&x.s==='libre')x.s='pendiente'}))}}catch(e){}await db.doc('weeks/'+wkKey).set(draft);dirty=false;$('dt').textContent='Guardado ✓';drawEd()}catch(e){$('dt').textContent='No se pudo guardar. Intenta de nuevo.'}$('sv').disabled=false};
 $('aPrev').onclick=()=>{openD.clear();go(-7)};$('aNext').onclick=()=>{openD.clear();go(7)};
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...$('seg').children].forEach(x=>{x.setAttribute('aria-selected',x===b);$(x.dataset.t).classList.toggle('hide',x!==b)})});
 
@@ -620,11 +669,26 @@ $('ag').addEventListener('click',async e=>{const d=e.target.dataset.del,t=e.targ
  try{if(d){const u=ups.find(x=>x.id===d);await db.doc('catalog/'+d).delete();if(u&&assets)assets.delete(u.asset).catch(()=>{})}
  if(t){hidden=hidden.includes(t)?hidden.filter(x=>x!==t):[...hidden,t];await saveMeta()}}catch(err){$('uM').textContent='No se pudo guardar el cambio.'}});
 drawCat();
+/* ---------- citas ---------- */
+let reqs=[];
+async function loadReqs(){if(!window.sb||!admin)return;const{data,error}=await sb.from('requests').select('*').order('created_at',{ascending:false}).limit(60);if(error){$('rqM').textContent='No se pudieron cargar las citas.';return}reqs=data;drawReqs()}
+function drawReqs(){const p=reqs.filter(r=>r.status==='pendiente'),o=reqs.filter(r=>r.status!=='pendiente').slice(0,20);
+ $('segR').textContent=p.length?`Citas (${p.length})`:'Citas';
+ const card=r=>{const dt=addD(parse(r.wk),r.d),when=`${DN[r.d]} ${dt.getDate()} de ${MO[dt.getMonth()]} · ${fmt(r.t)}`,ph=String(r.phone||''),
+  wa=`https://wa.me/${ph.length===10?'52'+ph:ph}?text=${encodeURIComponent(r.status==='rechazada'?`Hola ${r.name}, una disculpa: el horario del ${when} ya no está disponible. ¿Te acomoda otro día?`:`Hola ${r.name}, te confirmo tu cita en CS Nails el ${when}. ¡Te espero!`)}`;
+  return`<div class="req ${esc(r.status)}"><div class="rq1"><b>${esc(r.name)}</b><span class="rs">${r.status==='pendiente'?'Pendiente':r.status==='confirmada'?'Confirmada':'Rechazada'}</span></div><p class="rw">${when}</p><p>${esc(r.service)} · ${esc(r.place)}${r.address?' · '+esc(r.address):''}</p>${r.notes?`<p>“${esc(r.notes)}”</p>`:''}<p>WhatsApp: ${esc(ph)}</p>
+  <div class="row">${r.status==='pendiente'?`<button class="btn ok" data-ok="${esc(r.id)}">Confirmar</button><button class="btn soft" data-no="${esc(r.id)}">Rechazar</button>`:`<button class="btn soft" data-del="${esc(r.id)}">Borrar</button>`}<a class="btn soft" href="${esc(wa)}" target="_blank" rel="noopener">Escribirle</a></div></div>`};
+ $('rqP').innerHTML=p.length?p.map(card).join(''):'<p class="small">No hay citas por confirmar.</p>';
+ $('rqO').innerHTML=o.length?o.map(card).join(''):'<p class="small">Aquí aparecen las citas que confirmes o rechaces.</p>'}
+$('tR').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const ok=b.dataset.ok,no=b.dataset.no,del=b.dataset.del;if(!ok&&!no&&!del)return;b.disabled=true;$('rqM').textContent='';
+ try{if(ok||no){const{error}=await sb.rpc('resolver_cita',{p_id:ok||no,p_ok:!!ok});if(error)throw error}if(del){const{error}=await sb.from('requests').delete().eq('id',del);if(error)throw error}}catch(err){$('rqM').textContent='No se pudo guardar. Intenta de nuevo.'}
+ await loadReqs()});
+
 /* ---------- boot ---------- */
 render();
 (async()=>{try{db=await claude.use('db')}catch(e){db=null}
  try{const u=await claude.use('user');admin=!!(u&&((await u.isOwner())||(await u.canEdit())))}catch(e){admin=false}
- if(admin){$('admin').classList.remove('hide');drawTh();try{dl=await claude.use('downloads')}catch(e){dl=null}
+ if(admin){$('admin').classList.remove('hide');drawTh();loadReqs();if(window.sb){sb.channel('citas').on('postgres_changes',{event:'*',schema:'public',table:'requests'},loadReqs).subscribe();setInterval(()=>{if(!document.hidden)loadReqs()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadReqs()})}try{dl=await claude.use('downloads')}catch(e){dl=null}
   try{assets=await claude.use('assets')}catch(e){assets=null}drawCat()}
  if(db){db.collection('catalog').onSnapshot(s=>{ups=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at-a.at);drawCat()},()=>{});db.doc('meta/catalog').onSnapshot(s=>{const m=s.exists?s.data():{};hidden=[...(m.hide||[])];catMap={...(m.cat||{})};drawCat()},()=>{})}
  listen()})();
@@ -643,33 +707,40 @@ b.onclick=async()=>{if(ev){ev.prompt();try{await ev.userChoice}catch(e){}ev=null
  h.classList.remove('hide');h.scrollIntoView({behavior:'smooth',block:'nearest'})};}
 </script>
 <script>
-{/* Entrada discreta: tocar el logo 5 veces, o abrir la página con #cristina. Pide PIN. */
-const $=i=>document.getElementById(i),K='csn:pin',KL='csn:pinlock';
-const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-async function h(p){const b=new TextEncoder().encode('csnails:'+p);if(crypto.subtle){const d=await crypto.subtle.digest('SHA-256',b);return[...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}let x=0;for(const c of b)x=(x*31+c)>>>0;return'f'+x}
-const isAdm=()=>get('csn:admin')==='1';
+{/* Entrada discreta: tocar el logo 5 veces, o abrir la página con #cristina. Cristina entra con su correo y contraseña. */
+const $=i=>document.getElementById(i);const sb=window.sb;
 let mode='enter',fails=0;
-function open(m){mode=m;const has=!!get(K);if(mode==='enter'&&!has)mode='create';
- $('pinT').textContent=mode==='change'?'Cambiar PIN':'Hola, Cristina';
- $('pinW').textContent=mode==='enter'?'Escribe tu PIN':'Crea un PIN de 4 a 6 números';
- $('pinB').classList.toggle('hide',mode==='enter');$('pinOk').textContent=mode==='enter'?'Entrar':'Guardar PIN';
- $('pinA').value='';$('pinB').value='';$('pinM').textContent=mode==='create'?'Lo vas a usar cada vez que entres a tu panel.':'';
- $('pinS').classList.remove('hide');if(window.pushL)pushL('pin');setTimeout(()=>$('pinA').focus(),60)}
+function open(m){mode=m;const ch=mode!=='enter';
+ $('pinT').textContent=ch?'Nueva contraseña':'Hola, Cristina';$('pinW').textContent=ch?'Escribe tu nueva contraseña':'Entra con tu correo y contraseña';
+ $('pinE').classList.toggle('hide',ch);$('pinB').classList.toggle('hide',!ch);$('pinF').classList.toggle('hide',ch);
+ $('pinA').placeholder=ch?'Nueva contraseña (mínimo 8)':'Contraseña';$('pinOk').textContent=ch?'Guardar':'Entrar';
+ $('pinA').value='';$('pinB').value='';$('pinM').textContent='';
+ $('pinS').classList.remove('hide');if(window.pushL)pushL('pin');setTimeout(()=>(ch?$('pinA'):$('pinE')).focus(),60)}
 function shut(){if(window.popUI)popUI('pin');else $('pinS').classList.add('hide')}
+const toPanel=()=>{location.replace(location.pathname+'#panel');location.reload()};
 $('pinX').onclick=shut;$('pinS').addEventListener('click',e=>{if(e.target.id==='pinS')shut()});
-$('pinOk').onclick=async()=>{const a=$('pinA').value.trim(),b=$('pinB').value.trim();
- if(!/^\d{4,6}$/.test(a)){$('pinM').textContent='El PIN debe tener de 4 a 6 números.';return}
- if(mode!=='enter'){if(a!==b){$('pinM').textContent='Los dos PIN no coinciden.';return}set(K,await h(a));
-  if(mode==='change'){$('pinM').textContent='PIN cambiado ✓';setTimeout(shut,700);return}set('csn:admin','1');location.replace(location.pathname+'#panel');location.reload();return}
- const lock=+get(KL)||0;if(Date.now()<lock){$('pinM').textContent='Demasiados intentos. Espera un minuto.';return}
- if(await h(a)===get(K)){set('csn:admin','1');location.replace(location.pathname+'#panel');location.reload()}
- else{fails++;$('pinA').value='';$('pinM').textContent='PIN incorrecto.';if(fails>=5){set(KL,Date.now()+60000);fails=0;$('pinM').textContent='Demasiados intentos. Espera un minuto.'}}};
-['pinA','pinB'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$('pinOk').click()}));
-let taps=0,tt;document.querySelector('.logo').addEventListener('click',()=>{if(isAdm())return;taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,2500);if(taps>=5){taps=0;open('enter')}});
-const viaHash=()=>{if(location.hash==='#panel'){history.replaceState(null,'',location.pathname);const go=()=>{if(!$('admin').classList.contains('hide'))$('admin').scrollIntoView();else setTimeout(go,150)};setTimeout(go,150);return}if(location.hash==='#cristina'){history.replaceState(null,'',location.pathname);if(isAdm())$('admin').scrollIntoView();else open('enter')}};
+$('pinOk').onclick=async()=>{if(!sb){$('pinM').textContent='Sin conexión. Intenta de nuevo.';return}
+ const a=$('pinA').value,b=$('pinB').value,em=$('pinE').value.trim();$('pinOk').disabled=true;
+ try{
+  if(mode!=='enter'){if(a.length<8){$('pinM').textContent='Usa al menos 8 caracteres.';return}if(a!==b){$('pinM').textContent='Las dos contraseñas no coinciden.';return}
+   const{error}=await sb.auth.updateUser({password:a});if(error){$('pinM').textContent='No se pudo cambiar. Intenta de nuevo.';return}
+   $('pinM').textContent='Contraseña cambiada ✓';setTimeout(()=>window.ADMIN?shut():toPanel(),800);return}
+  if(fails>=5){$('pinM').textContent='Demasiados intentos. Espera un minuto.';return}
+  const{error}=await sb.auth.signInWithPassword({email:em,password:a});
+  if(error){fails++;if(fails>=5)setTimeout(()=>fails=0,60000);$('pinA').value='';$('pinM').textContent='Correo o contraseña incorrectos.';return}
+  const{data}=await sb.rpc('is_admin');if(data!==true){await sb.auth.signOut();$('pinM').textContent='Esta cuenta no tiene permiso para el panel.';return}
+  toPanel()
+ }finally{$('pinOk').disabled=false}};
+$('pinF').onclick=async()=>{const em=$('pinE').value.trim();if(!/@/.test(em)){$('pinM').textContent='Escribe tu correo arriba y vuelve a tocar aquí.';return}
+ await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+'/'});$('pinM').textContent='Te mandamos un correo para crear una contraseña nueva.'};
+['pinE','pinA','pinB'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$('pinOk').click()}));
+if(sb)sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')open('change')});
+let taps=0,tt;document.querySelector('.logo').addEventListener('click',()=>{if(window.ADMIN)return;taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,2500);if(taps>=5){taps=0;open('enter')}});
+const viaHash=async()=>{const h=location.hash;if(h==='#panel'){history.replaceState(null,'',location.pathname);const go=()=>{if(!$('admin').classList.contains('hide'))$('admin').scrollIntoView();else setTimeout(go,150)};setTimeout(go,150);return}
+ if(h==='#cristina'){history.replaceState(null,'',location.pathname);if(await window.adminReady)$('admin').scrollIntoView();else open('enter')}};
 addEventListener('hashchange',viaHash);setTimeout(viaHash,300);
 $('pinCh').onclick=()=>open('change');
-$('admOut').onclick=()=>{set('csn:admin','0');location.replace(location.pathname)};
+$('admOut').onclick=async()=>{try{await sb.auth.signOut()}catch(e){}location.replace(location.pathname)};
 }
 </script>
 </body>

@@ -1,0 +1,16 @@
+# Despierta a Supabase dos veces por semana para que el proyecto gratis no se pause.
+# Usa solo la clave pública (publishable) que ya está en index.html.
+name: Mantener Supabase despierto
+on:
+  schedule:
+    - cron: "23 15 * * 1,4"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Llamar a Supabase
+        run: |
+          curl -sS -o /dev/null -w "HTTP %{http_code}\n" \
+            "https://mjxdpxvnmjjpnvaryxsk.supabase.co/rest/v1/weeks?select=id&limit=1" \
+            -H "apikey: sb_publishable_3DlNbSsOZscWgJvcqWoohQ_V37bvYKM"
