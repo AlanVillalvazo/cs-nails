@@ -13,5 +13,6 @@ Se publica en Vercel: https://cs-nails.vercel.app
 ## Cómo funciona
 - Los horarios y el catálogo viven en Supabase: todas las clientas ven lo mismo.
 - La clienta aparta un horario: queda **pendiente** al instante (función `pedir_cita`), máximo 2 pendientes por número.
+- La clienta puede agregar la cita a su calendario (`/api/cita` genera el .ics con aviso un día antes y 2 horas antes).
 - Cristina entra tocando el logo 5 veces (o con `#cristina`) con su correo y contraseña, y confirma o rechaza en la pestaña **Citas**.
 - Solo las cuentas en la tabla `admins` pueden cambiar algo.
