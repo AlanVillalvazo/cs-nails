@@ -85,11 +85,12 @@ begin
   if length(ph) < 10 or length(ph) > 13 then raise exception 'telefono'; end if;
   if p_service not in ('Acrílicas', 'Polygel', 'Rubber', 'Gel', 'Retiro') then raise exception 'servicio'; end if;
   if p_place not in ('Estudio', 'A domicilio') then raise exception 'lugar'; end if;
+  if p_place = 'A domicilio' and length(trim(coalesce(p_address, ''))) < 3 then raise exception 'direccion'; end if;
   if (select count(*) from public.requests where phone = ph and status = 'pendiente') >= 2 then raise exception 'limite'; end if;
   if (to_date(p_wk, 'YYYY-MM-DD') + p_d + p_t::time) < (now() at time zone 'America/Monterrey') then raise exception 'pasado'; end if;
   if not public._slot(p_wk, p_d, p_t, array['libre'], 'pendiente') then raise exception 'ocupado'; end if;
   insert into public.requests (wk, d, t, name, phone, service, place, address, notes)
-  values (p_wk, p_d, p_t, left(trim(p_name), 80), ph, p_service, p_place, left(p_address, 200), left(p_notes, 300))
+  values (p_wk, p_d, p_t, left(trim(p_name), 80), ph, p_service, p_place, left(p_address, 600), left(p_notes, 300))
   returning id into rid;
   return rid;
 end $$;
