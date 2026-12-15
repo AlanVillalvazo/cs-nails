@@ -825,7 +825,7 @@ function art(sp,bg){const[name,sh,kind,a,b,len]=sp;const u='n'+(artN++),R=rng(ha
   if(kind==='snow'&&i%2)out+=flake(0,-L*.5,14,b);
   out+=`</g><path d="${p}" fill="none" stroke="#5a2a1a" stroke-opacity=".22" stroke-width="1.5"/><path d="M${-h*.55} ${-12}V${-L*.6}" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".38"/><ellipse cx="0" cy="5" rx="${h+3}" ry="10" fill="#e3ad8c"/></g>`});
  return`<svg viewBox="0 0 320 400" role="img" aria-label="${esc(name)}"><defs>${defs}</defs>${out}</svg>`}
-const SEED=[['s1','cat/1.jpg','Nude glitter con estrellas','Acrílicas'],['s2','cat/2.jpg','Rojo clásico','Gel'],['s3','cat/3.jpg','Chocolate brillante','Rubber'],['s4','cat/4.jpg','Francés plata','Polygel'],['s5','cat/5.jpg','Mix lunares, negro y verde','Gel'],['s6','cat/6.jpg','Nude perlado','Rubber']].map(([id,src,title,cat])=>({id,src,title,cat,seed:1}));
+const SEED=[['s1','cat/1.jpg','Nude glitter con estrellas','Acrílicas'],['s2','cat/2.jpg','Rojo clásico','Gel'],['s3','cat/3.jpg','Chocolate brillante','Rubber'],['s4','cat/4.jpg','Francés plata','Polygel'],['s5','cat/5.jpg','Mix lunares, negro y verde','Gel'],['s6','cat/6.jpg','Nude perlado','Rubber'],['s7','cat/7.jpg','Rojo cereza almendra','Gel'],['s8','cat/8.jpg','Ojo de gato azul','Polygel'],['s9','cat/9.jpg','Ojo de gato multicolor','Rubber'],['s10','cat/10.jpg','Chocolate cuadrado','Gel'],['s11','cat/11.jpg','Naranja con lunares','Rubber'],['s12','cat/12.jpg','Ojo de gato otoñal con flor','Acrílicas']].map(([id,src,title,cat])=>({id,src,title,cat,seed:1}));
 let ups=[],hidden=[],catMap={},cur=null,assets=null,openK=null;
 const ARTS={};CATS.forEach(c=>{ARTS[c.k]=IDEAS[c.k].map((sp,i)=>({id:c.k+i,title:sp[0],svg:art(sp,c.bg)}))});
 const fixCat=c=>CATS.some(x=>x.k===c)?c:'Gel';
