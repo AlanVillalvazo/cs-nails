@@ -297,6 +297,30 @@ button,a,.logo,.slot,.cc,.ph,.chip{touch-action:manipulation}
   <div id="wlOk" class="hide" style="text-align:center"><h3>¡Anotada!</h3><p>Si se libera un lugar esta semana, Cristina te escribe por WhatsApp.</p><button class="btn soft" id="wlX2" style="width:100%">Cerrar</button></div>
  </div>
 </div>
+<div class="sheet hide" id="pkS" role="dialog" aria-modal="true" aria-labelledby="pkT">
+ <div class="card">
+  <h3 id="pkT">Elige el horario</h3>
+  <p class="when" id="pkW" style="font-size:20px"></p>
+  <div id="pkL"><p class="small">Cargando…</p></div>
+  <p class="msg" id="pkM"></p>
+  <button class="btn soft" id="pkX" style="width:100%;margin-top:12px">Cancelar</button>
+ </div>
+</div>
+<div class="sheet hide" id="ncS" role="dialog" aria-modal="true" aria-labelledby="ncT">
+ <div class="card">
+  <h3 id="ncT">Nueva cita</h3>
+  <p class="small" style="margin-top:0">Para clientas que te escriben directo. Queda confirmada.</p>
+  <label for="ncN">Nombre</label><input id="ncN" placeholder="Nombre de la clienta">
+  <label for="ncP">WhatsApp</label><input id="ncP" type="tel" inputmode="numeric" maxlength="14" placeholder="10 dígitos">
+  <label>Servicio</label><div class="chips" id="ncS2"></div>
+  <label>¿Dónde?</label><div class="chips" id="ncL"></div>
+  <input id="ncA" class="hide" placeholder="Dirección" style="margin-top:8px">
+  <label for="ncO">Notas (opcional)</label><input id="ncO" placeholder="Diseño, retiro, etc.">
+  <label>Horario</label><button class="btn soft" id="ncH" type="button" style="width:100%">Elegir horario</button>
+  <p class="msg" id="ncM"></p>
+  <div class="row"><button class="btn soft" id="ncX">Cancelar</button><button class="btn main" id="ncGo">Agendar</button></div>
+ </div>
+</div>
 <div class="sheet hide" id="pinS" role="dialog" aria-modal="true" aria-labelledby="pinT">
  <div class="card" style="text-align:center">
   <h3 id="pinT">Hola, Cristina</h3>
@@ -379,6 +403,7 @@ input,select,textarea{width:100%;border:2px solid #e5d6cc;border-radius:12px;pad
 .admin h2{font:clamp(44px,10vw,62px)/1 'Monsieur La Doulaise',cursive;color:var(--wine);margin:0;font-weight:400}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#ecdfd6;border-radius:24px;padding:4px;margin:16px 0 20px;position:sticky;top:8px;z-index:6}
 .seg button{border:0;background:transparent;border-radius:99px;min-height:44px;font-weight:800;font-size:14px;color:var(--wine);padding:0 4px}
+.pkd{margin:10px 0 4px;font:italic 600 22px 'Cormorant Garamond',serif;color:var(--green)}.pkr{display:flex;flex-wrap:wrap;gap:8px}.pkr .chip{min-height:44px}
 .mc{background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:10px;border-left:6px solid var(--pink)}.mc.confirmada{border-left-color:var(--olive)}.mc.cancelada,.mc.rechazada,.mc.pasada{opacity:.55}.mc b{color:var(--wine)}.mc p{margin:2px 0;font-size:14px}.mc .row{margin-top:8px}.mc .btn{min-height:42px;padding:8px 14px;font-size:14px}
 .req{background:#fff;border-radius:16px;padding:14px;border-left:6px solid var(--pink);margin-bottom:10px}.req.pendiente{border-left-color:var(--hot)}.req.confirmada{border-left-color:var(--olive)}.req.rechazada{opacity:.6}
 .rq1{display:flex;justify-content:space-between;gap:8px;align-items:center}.rq1 b{font-size:17px;color:var(--wine)}.rs.hot{background:var(--hot);color:#fff}
@@ -473,6 +498,7 @@ input,select,textarea{width:100%;border:2px solid #e5d6cc;border-radius:12px;pad
 
   <div id="tR" class="hide">
    <div class="pushc" id="pushC"><div><b>Avisos en este teléfono</b><span id="pushM">Recibe una notificación cuando alguien aparte, cancele o se anote en lista de espera.</span></div><button class="btn main" id="pushB">Activar avisos</button></div>
+   <button class="btn main" id="ncB" style="width:100%;margin:4px 0 6px">+ Agendar cita yo misma</button>
    <p class="msg" id="rqM"></p>
    <div class="rh">Por confirmar</div>
    <div id="rqP"><p class="small">Cargando…</p></div>
@@ -629,7 +655,7 @@ $('fGeo').onclick=()=>{const b=$('fGeo');if(!navigator.geolocation){$('fGeoM').t
  navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude.toFixed(6),lo=p.coords.longitude.toFixed(6);form.geo=`https://maps.google.com/?q=${la},${lo}`;b.disabled=false;b.classList.add('ok');$('fGeoT').textContent='Ubicación guardada ✓';$('fGeoM').innerHTML=`<a href="${form.geo}" target="_blank" rel="noopener">Ver en el mapa</a> · Agrega calle y número si puedes.`;upd()},
   e=>{b.disabled=false;$('fGeoT').textContent='Usar mi ubicación actual';$('fGeoM').textContent=e.code===1?'No diste permiso. Actívalo en tu navegador o escribe tu dirección.':'No se pudo obtener tu ubicación. Escribe tu dirección.'},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})};
 /* botón de atrás del teléfono: cierra la ventana abierta en vez de salir de la página */
-const L=[];const HIDE={sheet:()=>$('sheet').classList.add('hide'),pn:()=>{openK=null;$('pn').classList.add('hide');document.body.style.overflow=''},lb:()=>$('lb').classList.add('hide'),pin:()=>$('pinS').classList.add('hide'),mc:()=>$('mcS').classList.add('hide'),wl:()=>$('wlS').classList.add('hide')};window.pushL=(...a)=>pushL(...a);window.popUI=(...a)=>popUI(...a);
+const L=[];const HIDE={sheet:()=>$('sheet').classList.add('hide'),pn:()=>{openK=null;$('pn').classList.add('hide');document.body.style.overflow=''},lb:()=>$('lb').classList.add('hide'),pin:()=>$('pinS').classList.add('hide'),pk:()=>$('pkS').classList.add('hide'),nc:()=>$('ncS').classList.add('hide'),mc:()=>$('mcS').classList.add('hide'),wl:()=>$('wlS').classList.add('hide')};window.pushL=(...a)=>pushL(...a);window.popUI=(...a)=>popUI(...a);
 function pushL(n){if(L.includes(n))return;L.push(n);history.pushState({d:L.length},'')}
 function popUI(n){if(L[L.length-1]===n)history.back();else{const i=L.indexOf(n);if(i>=0)L.splice(i,1);HIDE[n]()}}
 addEventListener('popstate',e=>{const d=(e.state&&e.state.d)||0;while(L.length>d)HIDE[L.pop()]()});
@@ -859,8 +885,8 @@ function drawReqs(){const now=new Date(),p=reqs.filter(r=>r.status==='pendiente'
  o=reqs.filter(r=>r.status==='rechazada'||(r.status==='confirmada'&&rqWhen(r)<new Date(now-3*36e5))).slice(0,15);
  $('segR').textContent=p.length?`Citas (${p.length})`:'Citas';
  const card=r=>{const T=rqTexts(r),lbl=r.status==='confirmada'?dayLbl(rqWhen(r)):'',mp=mapOf(r.address);
-  const btns=r.status==='pendiente'?`<a class="btn ok" data-ok="${esc(r.id)}" href="${esc(waTo(r.phone,T.ok))}" target="_blank" rel="noopener">Confirmar y avisar</a><button class="btn soft" data-no="${esc(r.id)}">Rechazar</button>`
-   :r.status==='confirmada'&&rqWhen(r)>=now?`<a class="btn ok" href="${esc(waTo(r.phone,T.rec))}" target="_blank" rel="noopener">Mandar recordatorio</a>`
+  const btns=r.status==='pendiente'?`<a class="btn ok" data-ok="${esc(r.id)}" href="${esc(waTo(r.phone,T.ok))}" target="_blank" rel="noopener">Confirmar y avisar</a><button class="btn soft" data-no="${esc(r.id)}">Rechazar</button><button class="btn soft" data-mv="${esc(r.id)}">Cambiar horario</button>`
+   :r.status==='confirmada'&&rqWhen(r)>=now?`<a class="btn ok" href="${esc(waTo(r.phone,T.rec))}" target="_blank" rel="noopener">Mandar recordatorio</a><button class="btn soft" data-mv="${esc(r.id)}">Cambiar horario</button>${rqAsk===r.id?`<button class="btn main" data-cxa="${esc(r.id)}">Sí, cancelar</button><button class="btn soft" data-cxn="1">No</button>`:`<button class="btn soft" data-cxq="${esc(r.id)}">Cancelar</button>`}`
    :r.status==='rechazada'?`<a class="btn soft" href="${esc(waTo(r.phone,T.no))}" target="_blank" rel="noopener">Avisarle</a><button class="btn soft" data-del="${esc(r.id)}">Borrar</button>`
    :`<button class="btn soft" data-del="${esc(r.id)}">Borrar</button>`;
   return`<div class="req ${esc(r.status)}"><div class="rq1"><b>${esc(r.name)}</b><span class="rs ${lbl?'hot':''}">${lbl||(r.status==='pendiente'?'Pendiente':r.status==='confirmada'?'Confirmada':'Rechazada')}</span></div><p class="rw">${T.when}</p><p>${esc(r.service)} · ${esc(r.place)}${(()=>{const t=String(r.address||'').replace(MAPRE,'').split(' · ').map(x=>x.trim()).filter(Boolean).join(' · ');return t?' · '+esc(t):(mapOf(r.address)?' · ubicación en el mapa':'')})()}</p>${r.notes?`<p>“${esc(r.notes)}”</p>`:''}${r.ref_path&&refUrls[r.ref_path]?`<a class="rqimg" href="${esc(refUrls[r.ref_path])}" target="_blank" rel="noopener"><img src="${esc(refUrls[r.ref_path])}" alt="Foto de referencia de ${esc(r.name)}"></a>`:''}<p>WhatsApp: ${esc(r.phone)}</p>
@@ -868,6 +894,16 @@ function drawReqs(){const now=new Date(),p=reqs.filter(r=>r.status==='pendiente'
  $('rqP').innerHTML=p.length?p.map(card).join(''):'<p class="small">No hay citas por confirmar.</p>';
  $('rqU').innerHTML=up.length?up.map(card).join(''):'<p class="small">Aquí salen las citas confirmadas que vienen, con botón para mandar recordatorio.</p>';
  $('rqO').innerHTML=o.length?o.map(card).join(''):'<p class="small">Aquí aparecen las citas pasadas y las rechazadas.</p>'}
+let rqAsk=null;
+$('tR').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.cxq){rqAsk=b.dataset.cxq;drawReqs();return}
+ if(b.dataset.cxn){rqAsk=null;drawReqs();return}
+ if(b.dataset.cxa){b.disabled=true;rqAsk=null;const r=reqs.find(x=>x.id===b.dataset.cxa);const{error}=await sb.rpc('cancelar_cita_admin',{p_id:b.dataset.cxa});
+  if(error){$('rqM').textContent='No se pudo cancelar.';return}await loadReqs();const T=rqTexts(r);
+  $('rqM').innerHTML=`Cita cancelada y horario libre. <a class="btn soft" style="margin-top:6px" href="${esc(waTo(r.phone,`Hola ${String(r.name).split(' ')[0]}, tu cita del ${T.when} quedó cancelada. Cuando quieras volver a agendar, aparta en cs-nails.vercel.app o escríbeme.`))}" target="_blank" rel="noopener">Avisarle por WhatsApp</a>`;return}
+ if(b.dataset.mv){const r=reqs.find(x=>x.id===b.dataset.mv);pickSlot(`Nuevo horario para ${r.name}`,async sl=>{const{error}=await sb.rpc('mover_cita',{p_id:r.id,p_wk:sl.wk,p_d:sl.d,p_t:sl.t});
+   if(error){$('pkM').textContent=/ocupado/.test(error.message)?'Ese horario se acaba de ocupar. Elige otro.':'No se pudo cambiar.';return false}
+   await loadReqs();const nr={...r,...sl},T=rqTexts(nr);$('rqM').innerHTML=`Cita cambiada al ${esc(T.when)} ✓ <a class="btn ok" style="margin-top:6px" href="${esc(waTo(r.phone,`Hola ${String(r.name).split(' ')[0]}, tu cita quedó cambiada para el ${T.when}. ¡Te espero!`))}" target="_blank" rel="noopener">Avisarle el nuevo horario</a>`;$('rqM').scrollIntoView({block:'center'});return true});return}});
 $('tR').addEventListener('click',async e=>{const b=e.target.closest('button,a[data-ok]');if(!b)return;const ok=b.dataset.ok,no=b.dataset.no,del=b.dataset.del;if(!ok&&!no&&!del)return;
  if(b.tagName==='BUTTON')b.disabled=true;$('rqM').textContent='';
  try{if(ok||no){const{error}=await sb.rpc('resolver_cita',{p_id:ok||no,p_ok:!!ok});if(error)throw error;$('rqM').textContent=ok?'Cita confirmada ✓ Envía el mensaje en WhatsApp.':'Cita rechazada. El horario quedó libre otra vez.'}if(del){const{error}=await sb.from('requests').delete().eq('id',del);if(error)throw error}}catch(err){$('rqM').textContent='No se pudo guardar. Intenta de nuevo.'}
@@ -982,6 +1018,28 @@ async function drawSm(){if(!window.sb||!admin)return;const a=smM,b=new Date(a.ge
  bars('smL',[['Estudio',ok.filter(r=>r.place==='Estudio').length],['A domicilio',ok.filter(r=>r.place==='A domicilio').length]])}
 $('smP').onclick=()=>{smM=new Date(smM.getFullYear(),smM.getMonth()-1,1);drawSm()};$('smN').onclick=()=>{smM=new Date(smM.getFullYear(),smM.getMonth()+1,1);drawSm()};
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.t==='tM')drawSm();if(b&&b.dataset.t==='tR')loadWl()});
+
+/* ---------- elegir horario (Cristina) ---------- */
+let pkCb=null;
+async function pickSlot(title,cb){pkCb=cb;$('pkW').textContent=title;$('pkM').textContent='';$('pkL').innerHTML='<p class="small">Cargando…</p>';$('pkS').classList.remove('hide');pushL('pk');
+ const{data}=await sb.from('weeks').select('*').gte('id',key(monday(today))).order('id').limit(3);const now=new Date();let h='';
+ (data||[]).forEach(w=>{const mk=parse(w.id);w.data.days.forEach((d,i)=>{if(!d.on)return;const dt=addD(mk,i);const fr=d.slots.filter(s=>{const[hh,mm]=s.t.split(':').map(Number);return s.s==='libre'&&new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),hh,mm)>now});
+  if(fr.length)h+=`<div class="pkd">${DN[i]} ${dt.getDate()} de ${MO[dt.getMonth()]}</div><div class="pkr">${fr.map(s=>`<button class="chip" data-wk="${w.id}" data-d="${i}" data-t="${esc(s.t)}">${fmt(s.t)}</button>`).join('')}</div>`})});
+ $('pkL').innerHTML=h||'<p class="small">No hay horarios libres publicados. Agrégalos en Horarios.</p>'}
+$('pkL').addEventListener('click',async e=>{const b=e.target.closest('button[data-wk]');if(!b||!pkCb)return;b.disabled=true;const ok=await pkCb({wk:b.dataset.wk,d:+b.dataset.d,t:b.dataset.t});b.disabled=false;if(ok!==false)popUI('pk')});
+$('pkX').onclick=()=>popUI('pk');$('pkS').addEventListener('click',e=>{if(e.target.id==='pkS')popUI('pk')});
+const nc={s:'',p:'Estudio',slot:null};
+function drawNc(){chips($('ncS2'),SERV,nc.s,v=>{nc.s=v;drawNc()});chips($('ncL'),['Estudio','A domicilio'],nc.p,v=>{nc.p=v;drawNc()});$('ncA').classList.toggle('hide',nc.p!=='A domicilio');
+ $('ncH').textContent=nc.slot?(()=>{const dt=addD(parse(nc.slot.wk),nc.slot.d);return`${DN[nc.slot.d]} ${dt.getDate()} de ${MO[dt.getMonth()]} · ${fmt(nc.slot.t)} (cambiar)`})():'Elegir horario'}
+$('ncB').onclick=()=>{nc.s='';nc.p='Estudio';nc.slot=null;['ncN','ncP','ncA','ncO'].forEach(i=>$(i).value='');$('ncM').textContent='';drawNc();$('ncS').classList.remove('hide');pushL('nc')};
+$('ncH').onclick=()=>pickSlot('Horario de la cita',sl=>{nc.slot=sl;drawNc();return true});
+$('ncX').onclick=()=>popUI('nc');
+$('ncGo').onclick=async()=>{const n=$('ncN').value.trim(),p=$('ncP').value.trim();
+ if(n.length<2){$('ncM').textContent='Escribe el nombre.';return}if(!nc.s){$('ncM').textContent='Elige el servicio.';return}if(!nc.slot){$('ncM').textContent='Elige el horario.';return}
+ $('ncGo').disabled=true;const{error}=await sb.rpc('crear_cita_admin',{p_wk:nc.slot.wk,p_d:nc.slot.d,p_t:nc.slot.t,p_name:n,p_phone:p,p_service:nc.s,p_place:nc.p,p_address:nc.p==='A domicilio'?$('ncA').value.trim():null,p_notes:$('ncO').value.trim()||null});$('ncGo').disabled=false;
+ if(error){$('ncM').textContent=/ocupado/.test(error.message)?'Ese horario ya se ocupó. Elige otro.':'No se pudo agendar.';return}
+ popUI('nc');await loadReqs();const r={name:n,phone:p.replace(/\D/g,''),...nc.slot,service:nc.s,place:nc.p};
+ $('rqM').innerHTML=`Cita agendada ✓ ${r.phone.length>=10?`<a class="btn ok" style="margin-top:6px" href="${esc(waTo(r.phone,rqTexts(r).ok))}" target="_blank" rel="noopener">Mandarle la confirmación</a>`:''}`};
 
 /* ---------- boot ---------- */
 render();
