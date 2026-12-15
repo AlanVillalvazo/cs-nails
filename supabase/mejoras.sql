@@ -127,3 +127,11 @@ do $$ begin
   begin alter publication supabase_realtime add table public.reviews; exception when others then null; end;
   begin alter publication supabase_realtime add table public.waitlist; exception when others then null; end;
 end $$;
+
+-- Permisos de la API (el proyecto no los da solo; las reglas RLS siguen decidiendo qué ve cada quien)
+grant select on public.weeks, public.catalog, public.meta, public.reviews to anon, authenticated;
+grant insert, update, delete on public.weeks, public.catalog, public.meta, public.reviews to authenticated;
+grant select, update, delete on public.requests to authenticated;
+grant select, delete on public.waitlist to authenticated;
+grant select on public.admins to authenticated;
+grant select, insert, update, delete on public.push_subs to authenticated;
