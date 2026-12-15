@@ -406,12 +406,17 @@ const form={n:'',s:'',p:'Estudio',a:'',t:''};
 function chips(el,list,val,cb){el.innerHTML=list.map(x=>`<button class="chip" aria-pressed="${x===val}" data-v="${esc(x)}">${esc(x)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('.chip');if(b)cb(b.dataset.v)}}
 function openSheet(d,s){pick={d,s};const dt=addD(parse(wkKey),d);$('shW').textContent=`${DN[d]} ${dt.getDate()} de ${MO[dt.getMonth()]} · ${fmt(week.days[d].slots[s].t)}`;
  try{form.n=localStorage.getItem('csn_name')||form.n}catch(e){}
- $('fN').value=form.n;$('fT').value=form.t;$('shM').textContent='Tu cita queda apartada cuando Cristina te confirme.';drawSheet();$('sheet').classList.remove('hide');setTimeout(()=>$('fN').focus(),50)}
+ $('fN').value=form.n;$('fT').value=form.t;$('shM').textContent='Tu cita queda apartada cuando Cristina te confirme.';drawSheet();$('sheet').classList.remove('hide');pushL('sheet');setTimeout(()=>$('fN').focus(),50)}
 function drawSheet(){chips($('fS'),SERV,form.s,v=>{form.s=v;drawSheet()});chips($('fP'),['Estudio','A domicilio'],form.p,v=>{form.p=v;drawSheet()});$('addrBox').classList.toggle('hide',form.p!=='A domicilio');upd()}
 function msg(){const dt=addD(parse(wkKey),pick.d);return`Hola Cristina, quiero agendar una cita:\n• ${DN[pick.d]} ${dt.getDate()} de ${MO[dt.getMonth()]}, ${fmt(week.days[pick.d].slots[pick.s].t)}\n• Servicio: ${form.s}\n• ${form.p==='A domicilio'?'A domicilio: '+(form.a||'(dirección por confirmar)'):'En estudio'}\n• Nombre: ${form.n}${form.t?'\n• Diseño: '+form.t:''}`}
 function upd(){form.n=$('fN').value.trim();form.a=$('fA').value.trim();form.t=$('fT').value.trim();const ok=form.n&&form.s;$('shGo').setAttribute('aria-disabled',ok?'false':'true');$('shGo').href=ok?`https://wa.me/${WA}?text=${encodeURIComponent(msg())}`:'#'}
 ['fN','fA','fT'].forEach(i=>$(i).addEventListener('input',upd));
-function close(){$('sheet').classList.add('hide')}
+/* botón de atrás del teléfono: cierra la ventana abierta en vez de salir de la página */
+const L=[];const HIDE={sheet:()=>$('sheet').classList.add('hide'),pn:()=>{openK=null;$('pn').classList.add('hide');document.body.style.overflow=''},lb:()=>$('lb').classList.add('hide')};
+function pushL(n){if(L.includes(n))return;L.push(n);history.pushState({d:L.length},'')}
+function popUI(n){if(L[L.length-1]===n)history.back();else{const i=L.indexOf(n);if(i>=0)L.splice(i,1);HIDE[n]()}}
+addEventListener('popstate',e=>{const d=(e.state&&e.state.d)||0;while(L.length>d)HIDE[L.pop()]()});
+function close(){popUI('sheet')}
 $('shX').onclick=close;$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 $('shGo').addEventListener('click',()=>{if($('shGo').getAttribute('aria-disabled')==='true')return;try{localStorage.setItem('csn_name',form.n)}catch(e){}
@@ -564,8 +569,8 @@ const real=k=>photos().filter(p=>p.cat===k&&!p.off);
 function drawCat(){$('cats').innerHTML=CATS.map(c=>{const r=real(c.k),n=r.length+ARTS[c.k].length;return`<button class="cc" data-k="${c.k}"><div class="cv">${r[0]?`<img src="${esc(r[0].src)}" alt="">`:ARTS[c.k][0].svg}</div><span><b>${c.k}</b><small>${n} diseños</small></span></button>`}).join('');
  if(openK)drawPanel();if(admin)drawAg()}
 $('cats').addEventListener('click',e=>{const b=e.target.closest('.cc');if(b)openCat(b.dataset.k)});
-function openCat(k){openK=k;drawPanel();$('pn').classList.remove('hide');$('pn').scrollTop=0;document.body.style.overflow='hidden';$('pnX').focus()}
-function closeCat(){openK=null;$('pn').classList.add('hide');document.body.style.overflow=''}
+function openCat(k){openK=k;drawPanel();$('pn').classList.remove('hide');$('pn').scrollTop=0;document.body.style.overflow='hidden';pushL('pn');$('pnX').focus()}
+function closeCat(){popUI('pn')}
 function drawPanel(){const c=CATS.find(x=>x.k===openK),r=real(openK);$('pnT').textContent=c.k;
  $('pnB').innerHTML=`<p style="margin:16px 0 0">${c.d}</p><div class="row"><button class="btn ok" id="pnBook">Agendar ${c.k}</button></div>
  <h4>Trabajos de Cristina</h4>${r.length?`<div class="grid">${r.map(p=>`<button class="ph" data-p="${esc(p.id)}"><img src="${esc(p.src)}" alt="${esc(p.title)}" loading="lazy"><span>${esc(p.title)}</span></button>`).join('')}</div>`:'<p class="small">Pronto habrá fotos de este servicio.</p>'}
@@ -576,9 +581,9 @@ $('pnB').addEventListener('click',e=>{if(e.target.id==='pnBook'){form.s=openK;fo
  const b=e.target.closest('.ph');if(!b)return;
  if(b.dataset.p){const p=real(openK).find(x=>x.id===b.dataset.p);if(!p)return;cur={title:p.title,cat:openK};$('lbV').innerHTML=`<img src="${esc(p.src)}" alt="${esc(p.title)}">`;$('lbS').textContent=`${openK} · Trabajo de Cristina`}
  else{const a=ARTS[openK].find(x=>x.id===b.dataset.i);cur={title:a.title,cat:openK};$('lbV').innerHTML=a.svg;$('lbS').textContent=`${openK} · Idea de referencia`}
- $('lbT').textContent=cur.title;$('lb').classList.remove('hide')});
-function toAgenda(t){$('lb').classList.add('hide');closeCat();$('hint').textContent=t;$('rg').scrollIntoView({behavior:'smooth',block:'start'})}
-const lbClose=()=>$('lb').classList.add('hide');
+ $('lbT').textContent=cur.title;$('lb').classList.remove('hide');pushL('lb')});
+function toAgenda(t){const k=L.length;if(k)history.go(-k);$('hint').textContent=t;setTimeout(()=>$('rg').scrollIntoView({behavior:'smooth',block:'start'}),120)}
+const lbClose=()=>popUI('lb');
 $('lbX').onclick=lbClose;$('lb').addEventListener('click',e=>{if(e.target.id==='lb')lbClose()});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('lb').classList.contains('hide'))lbClose();else if(openK)closeCat()});
 $('lbGo').onclick=()=>{form.s=cur.cat;form.t=`${cur.title} (${cur.cat})`;toAgenda(`Elegiste “${cur.title}”. Ahora toca un horario disponible.`)};
