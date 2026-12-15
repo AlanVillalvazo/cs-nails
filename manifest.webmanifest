@@ -1,0 +1,16 @@
+{
+  "name": "CS Nails · Cristina Silva",
+  "short_name": "CS Nails",
+  "description": "Agenda semanal, catálogo y citas de CS Nails en Jáuregui, Allende, N.L.",
+  "lang": "es-MX",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#8e0b26",
+  "theme_color": "#8e0b26",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
