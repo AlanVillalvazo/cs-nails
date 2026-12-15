@@ -24,6 +24,12 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .wrap{max-width:1000px;margin:0 auto;padding:0 18px}
 .hide{display:none!important}
+html{-webkit-tap-highlight-color:transparent}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,.info p{-webkit-user-select:text;user-select:text}
+img,svg{-webkit-user-drag:none}
+button,a,.logo,.slot,.cc,.ph,.chip{touch-action:manipulation}
+#pv{-webkit-touch-callout:default}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
