@@ -146,3 +146,6 @@ grant select, insert, update, delete on public.push_subs to authenticated;
 -- Cobros y reporte: columnas requests.amount, pay_method, closed_at; estados "realizada" y "no_asistio";
 -- función cerrar_cita(id, ok, monto, forma); cron "csn-reporte" (20:05 hora local) avisa el último día del mes.
 -- Ver migración "cobros_y_reporte_mensual".
+
+-- Pagos parciales y deudas: requests.price (costo), requests.amount (pagado), tabla payments (cada pago/abono con fecha),
+-- cerrar_cita(id, ok, costo, pagado, forma), abonar(id, monto, forma). Ver migración "pagos_parciales_y_deudas".

@@ -426,7 +426,7 @@ input,select,textarea{width:100%;border:2px solid #e5d6cc;border-radius:12px;pad
 .stb{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 2.2em;gap:8px;align-items:center;margin:6px 0;font-size:14px;font-weight:700}.stb i{display:block;height:14px;border-radius:99px;background:var(--hot)}.stb em{font-style:normal;text-align:right;color:var(--wine)}
 #ruT{font-size:15px;line-height:1.5}
 .pay{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:10px;background:#faf3ee;border-radius:14px;padding:10px}.pay .money{display:flex;align-items:center;gap:6px;font-weight:800;color:var(--wine);font-size:20px}.pay .money input{font-size:20px;font-weight:700;padding:8px 10px}.pay .chips .chip{min-height:40px;padding:6px 12px;font-size:14px}
-.paid{font-weight:800;color:var(--green)!important}
+.paid{font-weight:800;color:var(--green)!important}.debe{font-weight:800;color:var(--hot)!important}.pay .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pay .two label{margin:0;font-size:13px}.pay .owe{font-weight:800;color:var(--hot);font-size:14px;min-height:20px}
 .rh{font:italic 600 26px 'Cormorant Garamond',serif;color:var(--green);margin:18px 0 8px}
 .seg button[aria-selected=true]{background:var(--wine);color:var(--cream)}
 .wkn{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
@@ -513,6 +513,8 @@ input,select,textarea{width:100%;border:2px solid #e5d6cc;border-radius:12px;pad
    <div class="rh">Por cobrar</div>
    <p class="small" style="margin:0 0 8px">Citas que ya pasaron: anota cuánto te pagaron para tu reporte del mes.</p>
    <div id="rqC"></div>
+   <div class="rh">Deben</div>
+   <div id="rqD"></div>
    <div class="rh">Próximas citas</div>
    <div id="rqU"></div>
    <div class="rh">Lista de espera</div>
@@ -554,10 +556,10 @@ input,select,textarea{width:100%;border:2px solid #e5d6cc;border-radius:12px;pad
    <div class="row"><button class="btn main" id="smCsv" style="flex:none">Descargar reporte (Excel)</button><button class="btn soft" id="smCp" style="flex:none">Copiar resumen</button></div>
    <p class="msg" id="smM"></p>
    <div class="rh">Ingresos por servicio</div><div id="smS"></div>
-   <div class="rh">Forma de pago</div><div id="smF"></div>
+   <div class="rh">Cobrado por forma de pago</div><div id="smF"></div>
    <div class="rh">Días con más citas</div><div id="smD"></div>
    <div class="rh">Estudio o domicilio</div><div id="smL"></div>
-   <p class="small">Cuenta las citas marcadas como "Realizada" en Citas → Por cobrar, según la fecha de la cita.</p>
+   <p class="small"><b>Cobrado</b>: el dinero que recibiste en el mes (pagos y abonos). <b>Ventas</b>: lo que costaron los servicios realizados en el mes, aunque falte cobrar una parte.</p>
   </div>
 
   <div id="tS" class="hide">
@@ -894,39 +896,57 @@ function rqTexts(r){const d=rqWhen(r),day=`${DN[r.d]} ${d.getDate()} de ${MO[d.g
  v={nombre:String(r.name||'').split(' ')[0],dia:day,hora:hr,servicio:r.service,lugar:dom?'A domicilio (con costo extra)':'En estudio',cuando:lbl==='Mañana'?'de mañana':lbl==='Hoy'?'de hoy':'del '+day.toLowerCase()},
  fill=t=>t.replace(/\{(nombre|dia|hora|servicio|lugar|cuando)\}/g,(_,k)=>v[k]);
  return{when:`${day} · ${hr}`,ok:fill(msgT('ok')),no:fill(msgT('no')),rec:fill(msgT('rec'))}}
-function drawReqs(){const ae=document.activeElement;if(ae&&ae.dataset&&ae.dataset.amt){clearTimeout(drawReqs.t);drawReqs.t=setTimeout(drawReqs,4000);return}const now=new Date(),p=reqs.filter(r=>r.status==='pendiente').sort((a,b)=>rqWhen(a)-rqWhen(b)),
+function drawReqs(){const ae=document.activeElement;if(ae&&ae.dataset&&(ae.dataset.amt||ae.dataset.price||ae.dataset.abono)){clearTimeout(drawReqs.t);drawReqs.t=setTimeout(drawReqs,4000);return}const now=new Date(),p=reqs.filter(r=>r.status==='pendiente').sort((a,b)=>rqWhen(a)-rqWhen(b)),
  up=reqs.filter(r=>r.status==='confirmada'&&rqWhen(r)>=now).sort((a,b)=>rqWhen(a)-rqWhen(b)),
  pc=reqs.filter(r=>(r.status==='confirmada'&&rqWhen(r)<now)||payEdit===r.id).sort((a,b)=>rqWhen(a)-rqWhen(b)),
  o=reqs.filter(r=>['rechazada','cancelada','realizada','no_asistio'].includes(r.status)&&payEdit!==r.id).sort((a,b)=>rqWhen(b)-rqWhen(a)).slice(0,20);
+ const dd=reqs.filter(r=>debeDe(r)>0&&payEdit!==r.id).sort((a,b)=>rqWhen(a)-rqWhen(b));
  const nb=p.length+pc.filter(r=>r.status==='confirmada').length;$('segR').textContent=nb?`Citas (${nb})`:'Citas';
  const card=r=>{const T=rqTexts(r),lbl=r.status==='confirmada'?dayLbl(rqWhen(r)):'',mp=mapOf(r.address);
   const btns=r.status==='pendiente'?`<a class="btn ok" data-ok="${esc(r.id)}" href="${esc(waTo(r.phone,T.ok))}" target="_blank" rel="noopener">Confirmar y avisar</a><button class="btn soft" data-no="${esc(r.id)}">Rechazar</button><button class="btn soft" data-mv="${esc(r.id)}">Cambiar horario</button>`
    :r.status==='confirmada'&&rqWhen(r)>=now?`<a class="btn ok" href="${esc(waTo(r.phone,T.rec))}" target="_blank" rel="noopener">Mandar recordatorio</a><button class="btn soft" data-mv="${esc(r.id)}">Cambiar horario</button>${rqAsk===r.id?`<button class="btn main" data-cxa="${esc(r.id)}">Sí, cancelar</button><button class="btn soft" data-cxn="1">No</button>`:`<button class="btn soft" data-cxq="${esc(r.id)}">Cancelar</button>`}`
    :(r.status==='confirmada'&&rqWhen(r)<now)||payEdit===r.id?payForm(r)
+   :debeDe(r)>0&&!r._old?abonoForm(r)
    :r.status==='realizada'?`<button class="btn soft" data-edit="${esc(r.id)}">Editar pago</button>`
    :r.status==='rechazada'?`<a class="btn soft" href="${esc(waTo(r.phone,T.no))}" target="_blank" rel="noopener">Avisarle</a><button class="btn soft" data-del="${esc(r.id)}">Borrar</button>`
    :`<button class="btn soft" data-del="${esc(r.id)}">Borrar</button>`;
-  return`<div class="req ${esc(r.status)}"><div class="rq1"><b>${esc(r.name)}</b><span class="rs ${lbl?'hot':''}">${lbl||({pendiente:'Pendiente',confirmada:'Confirmada',rechazada:'Rechazada',cancelada:'Cancelada',realizada:'Realizada',no_asistio:'No llegó'}[r.status]||r.status)}</span></div><p class="rw">${T.when}</p>${r.status==='realizada'?`<p class="paid">${money(r.amount)}${r.pay_method?' · '+esc(r.pay_method):''}</p>`:''}<p>${esc(r.service)} · ${esc(r.place)}${(()=>{const t=String(r.address||'').replace(MAPRE,'').split(' · ').map(x=>x.trim()).filter(Boolean).join(' · ');return t?' · '+esc(t):(mapOf(r.address)?' · ubicación en el mapa':'')})()}</p>${r.notes?`<p>“${esc(r.notes)}”</p>`:''}${r.ref_path&&refUrls[r.ref_path]?`<a class="rqimg" href="${esc(refUrls[r.ref_path])}" target="_blank" rel="noopener"><img src="${esc(refUrls[r.ref_path])}" alt="Foto de referencia de ${esc(r.name)}"></a>`:''}<p>WhatsApp: ${esc(r.phone)}</p>
+  return`<div class="req ${esc(r.status)}"><div class="rq1"><b>${esc(r.name)}</b><span class="rs ${lbl?'hot':''}">${lbl||({pendiente:'Pendiente',confirmada:'Confirmada',rechazada:'Rechazada',cancelada:'Cancelada',realizada:'Realizada',no_asistio:'No llegó'}[r.status]||r.status)}</span></div><p class="rw">${T.when}</p>${r.status==='realizada'?(debeDe(r)>0?`<p class="paid">Pagó ${money(r.amount)} de ${money(r.price)}</p><p class="debe">Debe ${money(debeDe(r))}</p>`:`<p class="paid">${money(r.price!=null?r.price:r.amount)}${r.pay_method?' · '+esc(r.pay_method):''} · pagado</p>`):''}<p>${esc(r.service)} · ${esc(r.place)}${(()=>{const t=String(r.address||'').replace(MAPRE,'').split(' · ').map(x=>x.trim()).filter(Boolean).join(' · ');return t?' · '+esc(t):(mapOf(r.address)?' · ubicación en el mapa':'')})()}</p>${r.notes?`<p>“${esc(r.notes)}”</p>`:''}${r.ref_path&&refUrls[r.ref_path]?`<a class="rqimg" href="${esc(refUrls[r.ref_path])}" target="_blank" rel="noopener"><img src="${esc(refUrls[r.ref_path])}" alt="Foto de referencia de ${esc(r.name)}"></a>`:''}<p>WhatsApp: ${esc(r.phone)}</p>
   <div class="row">${btns}${r.status==='pendiente'?`<a class="btn soft" href="${esc(waTo(r.phone,'Hola '+r.name+', '))}" target="_blank" rel="noopener">Escribirle</a>`:''}${mp?`<a class="btn soft" href="${esc(mp)}" target="_blank" rel="noopener">Ver en mapa</a>`:''}</div></div>`};
  $('rqP').innerHTML=p.length?p.map(card).join(''):'<p class="small">No hay citas por confirmar.</p>';
  $('rqC').innerHTML=pc.length?pc.map(card).join(''):'<p class="small">No hay citas por cobrar.</p>';
+ $('rqD').innerHTML=dd.length?`<p class="debe" style="margin:0 0 8px">Total que te deben: ${money(dd.reduce((s,r)=>s+debeDe(r),0))}</p>`+dd.map(card).join(''):'<p class="small">Nadie te debe. ✓</p>';
+ $('rqO').dataset.x='';
  $('rqU').innerHTML=up.length?up.map(card).join(''):'<p class="small">Aquí salen las citas confirmadas que vienen, con botón para mandar recordatorio.</p>';
- $('rqO').innerHTML=o.length?o.map(card).join(''):'<p class="small">Aquí aparecen las citas realizadas, canceladas y rechazadas.</p>'}
+ $('rqO').innerHTML=o.length?o.map(r=>card({...r,_old:1})).join(''):'<p class="small">Aquí aparecen las citas realizadas, canceladas y rechazadas.</p>'}
 const money=n=>Number(n||0).toLocaleString('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0});
 const payM={};let payEdit=null;
 function payForm(r){const m=payM[r.id]||r.pay_method||'Efectivo';payM[r.id]=m;
- return`<div class="pay"><label class="money">$ <input type="number" inputmode="decimal" min="0" step="10" placeholder="¿Cuánto pagó?" data-amt="${esc(r.id)}" value="${r.amount!=null?esc(r.amount):''}" aria-label="Cuánto pagó"></label>
+ return`<div class="pay"><div class="two"><label>Costo del servicio<span class="money">$ <input type="number" inputmode="decimal" min="0" step="10" placeholder="0" data-price="${esc(r.id)}" value="${r.price!=null?esc(r.price):''}"></span></label>
+ <label>Pagó<span class="money">$ <input type="number" inputmode="decimal" min="0" step="10" placeholder="Todo" data-amt="${esc(r.id)}" value="${r.amount!=null&&r.price!=null&&Number(r.amount)!==Number(r.price)?esc(r.amount):''}"></span></label></div>
+ <div class="owe" data-owe="${esc(r.id)}"></div>
  <div class="chips">${['Efectivo','Transferencia','Tarjeta'].map(x=>`<button class="chip" aria-pressed="${x===m}" data-pm="${esc(r.id)}" data-v="${x}">${x}</button>`).join('')}</div>
  <div class="row" style="margin:0"><button class="btn ok" data-done="${esc(r.id)}">Realizada ✓</button><button class="btn soft" data-noshow="${esc(r.id)}">No llegó</button>${payEdit===r.id?`<button class="btn soft" data-pcx="1">Cancelar</button>`:''}</div></div>`}
+function abonoForm(r){const m=payM['a'+r.id]||'Efectivo';payM['a'+r.id]=m;const debe=Number(r.price||0)-Number(r.amount||0),T=rqTexts(r);
+ return`<div class="pay"><label class="money">$ <input type="number" inputmode="decimal" min="0" step="10" placeholder="Abono" data-abono="${esc(r.id)}" aria-label="Abono"></label>
+ <div class="chips">${['Efectivo','Transferencia','Tarjeta'].map(x=>`<button class="chip" aria-pressed="${x===m}" data-pm="a${esc(r.id)}" data-v="${x}">${x}</button>`).join('')}</div>
+ <div class="row" style="margin:0"><button class="btn ok" data-abn="${esc(r.id)}">Registrar abono</button><button class="btn soft" data-liq="${esc(r.id)}">Liquidó todo (${money(debe)})</button><a class="btn soft" href="${esc(waTo(r.phone,`Hola ${String(r.name).split(' ')[0]}, te escribo para recordarte que quedó pendiente ${money(debe)} de tu servicio del ${T.when}. ¡Gracias!`))}" target="_blank" rel="noopener">Recordarle</a></div></div>`}
+const debeDe=r=>r.status==='realizada'&&r.price!=null?Math.max(0,Number(r.price)-Number(r.amount||0)):0;
 let rqAsk=null;
+$('tR').addEventListener('input',e=>{const id=e.target.dataset.price||e.target.dataset.amt;if(!id)return;const pr=Number(($('tR').querySelector(`input[data-price="${id}"]`)||{}).value||0),pv=($('tR').querySelector(`input[data-amt="${id}"]`)||{}).value,pa=pv===''||pv==null?pr:Number(pv),o=$('tR').querySelector(`[data-owe="${id}"]`);if(o)o.textContent=pr&&pa<pr?`Quedaría debiendo ${money(pr-pa)}`:''});
 $('tR').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.pm){payM[b.dataset.pm]=b.dataset.v;b.parentElement.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));return}
  if(b.dataset.edit){payEdit=b.dataset.edit;drawReqs();return}
  if(b.dataset.pcx){payEdit=null;drawReqs();return}
- if(b.dataset.done||b.dataset.noshow){const id=b.dataset.done||b.dataset.noshow,ok=!!b.dataset.done,inp=$('tR').querySelector(`input[data-amt="${id}"]`),amt=inp&&inp.value!==''?Number(inp.value):null;
-  if(ok&&(amt===null||isNaN(amt))){$('rqM').textContent='Escribe cuánto pagó (puede ser 0).';inp&&inp.focus();return}
-  b.disabled=true;const{error}=await sb.rpc('cerrar_cita',{p_id:id,p_ok:ok,p_amount:ok?amt:null,p_method:ok?payM[id]:null});
-  if(error){$('rqM').textContent='No se pudo guardar.';b.disabled=false;return}payEdit=null;$('rqM').textContent=ok?`Guardado: ${money(amt)} ✓`:'Marcada como "No llegó".';await loadReqs();return}
+ if(b.dataset.done||b.dataset.noshow){const id=b.dataset.done||b.dataset.noshow,ok=!!b.dataset.done,ip=$('tR').querySelector(`input[data-price="${id}"]`),ia=$('tR').querySelector(`input[data-amt="${id}"]`),
+   price=ip&&ip.value!==''?Number(ip.value):null,paid=ia&&ia.value!==''?Number(ia.value):price;
+  if(ok&&(price===null||isNaN(price))){$('rqM').textContent='Escribe el costo del servicio.';ip&&ip.focus();return}
+  if(ok&&(isNaN(paid)||paid<0)){$('rqM').textContent='Revisa cuánto pagó.';return}
+  b.disabled=true;const{error}=await sb.rpc('cerrar_cita',{p_id:id,p_ok:ok,p_price:ok?price:null,p_paid:ok?paid:null,p_method:ok?payM[id]:null});
+  if(error){$('rqM').textContent='No se pudo guardar.';b.disabled=false;return}payEdit=null;$('rqM').textContent=!ok?'Marcada como "No llegó".':paid<price?`Guardado. Pagó ${money(paid)}, debe ${money(price-paid)}.`:`Guardado: ${money(price)} pagado ✓`;await loadReqs();return}
+ if(b.dataset.abn||b.dataset.liq){const id=b.dataset.abn||b.dataset.liq,r=reqs.find(x=>x.id===id),inp=$('tR').querySelector(`input[data-abono="${id}"]`),v=b.dataset.liq?debeDe(r):Number(inp&&inp.value);
+  if(!v||v<=0){$('rqM').textContent='Escribe cuánto abonó.';inp&&inp.focus();return}
+  b.disabled=true;const{error}=await sb.rpc('abonar',{p_id:id,p_amount:Math.min(v,debeDe(r)||v),p_method:payM['a'+id]||'Efectivo'});
+  if(error){$('rqM').textContent='No se pudo guardar el abono.';b.disabled=false;return}$('rqM').textContent=`Abono de ${money(v)} guardado ✓`;await loadReqs();return}
  if(b.dataset.cxq){rqAsk=b.dataset.cxq;drawReqs();return}
  if(b.dataset.cxn){rqAsk=null;drawReqs();return}
  if(b.dataset.cxa){b.disabled=true;rqAsk=null;const r=reqs.find(x=>x.id===b.dataset.cxa);const{error}=await sb.rpc('cancelar_cita_admin',{p_id:b.dataset.cxa});
@@ -1041,19 +1061,24 @@ $('qrB').onclick=async()=>{const q=await loadQr(),qr=q(0,'H');qr.addData('https:
 let smM=new Date(today.getFullYear(),today.getMonth(),1);
 let smRows=[];
 async function drawSm(){if(!window.sb||!admin)return;const a=smM,b=new Date(a.getFullYear(),a.getMonth()+1,1),mes=MO[a.getMonth()];$('smT').textContent=`${mes[0].toUpperCase()+mes.slice(1)} ${a.getFullYear()}`;$('smM').textContent='';
- const{data,error}=await sb.from('requests').select('wk,d,t,name,service,place,phone,status,amount,pay_method').gte('wk',key(addD(a,-7))).lt('wk',key(b)).limit(2000);if(error){$('smK').innerHTML='<p class="small">No se pudo cargar.</p>';return}
- const all=(data||[]).filter(r=>{const w=rqWhen(r);return w>=a&&w<b});smRows=all.sort((x,y)=>rqWhen(x)-rqWhen(y));const ok=all.filter(r=>r.status==='realizada'),cnt=st=>all.filter(r=>r.status===st).length,tot=ok.reduce((s,r)=>s+Number(r.amount||0),0),
-  porCobrar=all.filter(r=>r.status==='confirmada'&&rqWhen(r)<new Date()).length;
- $('smK').innerHTML=[[ok.length,'Citas realizadas'],[money(tot),'Ingresos del mes'],[ok.length?money(tot/ok.length):'$0','Promedio por cita'],[new Set(ok.map(r=>r.phone)).size,'Clientas distintas'],[porCobrar,'Por cobrar (sin anotar)'],[cnt('no_asistio'),'No llegaron'],[cnt('cancelada')+cnt('rechazada'),'Canceladas o rechazadas'],[cnt('confirmada')+cnt('pendiente')-porCobrar,'Por venir']].map(([n,l])=>`<div class="kpi"><b>${n}</b><span>${l}</span></div>`).join('');
- const bars=(el,pairs,fmtV)=>{const mx=Math.max(1,...pairs.map(p=>p[1]));$(el).innerHTML=pairs.some(p=>p[1])?pairs.map(([l,v,x])=>`<div class="stb"><span>${esc(l)}</span><i style="width:${Math.max(v?4:0,v/mx*100)}%"></i><em>${fmtV?fmtV(v):v}${x?` <small>(${x})</small>`:''}</em></div>`).join(''):'<p class="small">Sin citas realizadas este mes.</p>'};
- const sum=f=>ok.filter(f).reduce((s,r)=>s+Number(r.amount||0),0);
+ const[q1,q2,q3]=await Promise.all([sb.from('requests').select('wk,d,t,name,service,place,phone,status,amount,price,pay_method').gte('wk',key(addD(a,-7))).lt('wk',key(b)).limit(2000),
+  sb.from('payments').select('amount,method,paid_at').gte('paid_at',a.toISOString()).lt('paid_at',b.toISOString()).limit(5000),
+  sb.from('requests').select('price,amount').eq('status','realizada').limit(5000)]);
+ if(q1.error||q2.error){$('smK').innerHTML='<p class="small">No se pudo cargar.</p>';return}
+ const all=(q1.data||[]).filter(r=>{const w=rqWhen(r);return w>=a&&w<b});smRows=all.sort((x,y)=>rqWhen(x)-rqWhen(y));const pays=q2.data||[];
+ const ok=all.filter(r=>r.status==='realizada'),cnt=st=>all.filter(r=>r.status===st).length,P=r=>Number(r.price!=null?r.price:r.amount||0),
+  ventas=ok.reduce((s,r)=>s+P(r),0),cobrado=pays.reduce((s,p)=>s+Number(p.amount),0),deudaMes=ok.reduce((s,r)=>s+debeDe(r),0),
+  deudaTotal=(q3.data||[]).reduce((s,r)=>s+(r.price!=null?Math.max(0,Number(r.price)-Number(r.amount||0)):0),0),porCobrar=all.filter(r=>r.status==='confirmada'&&rqWhen(r)<new Date()).length;
+ $('smK').innerHTML=[[ok.length,'Citas realizadas'],[money(cobrado),'Cobrado este mes'],[money(ventas),'Ventas del mes'],[ok.length?money(ventas/ok.length):'$0','Promedio por cita'],[money(deudaTotal),'Te deben en total'],[new Set(ok.map(r=>r.phone)).size,'Clientas distintas'],[porCobrar,'Citas sin anotar pago'],[cnt('no_asistio'),'No llegaron'],[cnt('cancelada')+cnt('rechazada'),'Canceladas o rechazadas'],[cnt('confirmada')+cnt('pendiente')-porCobrar,'Por venir']].map(([n,l],i)=>`<div class="kpi"><b ${i===4&&deudaTotal?'style="color:var(--hot)"':''}>${n}</b><span>${l}</span></div>`).join('');
+ const bars=(el,pairs,fmtV,none)=>{const mx=Math.max(1,...pairs.map(p=>p[1]));$(el).innerHTML=pairs.some(p=>p[1])?pairs.map(([l,v,x])=>`<div class="stb"><span>${esc(l)}</span><i style="width:${Math.max(v?4:0,v/mx*100)}%"></i><em>${fmtV?fmtV(v):v}${x?` <small>(${x})</small>`:''}</em></div>`).join(''):`<p class="small">${none||'Sin citas realizadas este mes.'}</p>`};
+ const sum=f=>ok.filter(f).reduce((s,r)=>s+P(r),0);
  bars('smS',SERV.map(x=>[x,sum(r=>r.service===x),ok.filter(r=>r.service===x).length]).sort((p,q)=>q[1]-p[1]),money);
- bars('smF',['Efectivo','Transferencia','Tarjeta'].map(x=>[x,sum(r=>r.pay_method===x)]),money);
+ bars('smF',['Efectivo','Transferencia','Tarjeta'].map(x=>[x,pays.filter(p=>p.method===x).reduce((s,p)=>s+Number(p.amount),0)]),money,'Sin pagos registrados este mes.');
  bars('smD',DN.map((x,i)=>[x,ok.filter(r=>r.d===i).length]));
  bars('smL',[['Estudio',ok.filter(r=>r.place==='Estudio').length],['A domicilio',ok.filter(r=>r.place==='A domicilio').length]]);
- drawSm.txt=`CS Nails · Reporte de ${mes} ${a.getFullYear()}\nCitas realizadas: ${ok.length}\nIngresos: ${money(tot)}\nPromedio por cita: ${ok.length?money(tot/ok.length):'$0'}\nClientas distintas: ${new Set(ok.map(r=>r.phone)).size}\nNo llegaron: ${cnt('no_asistio')}\nCanceladas o rechazadas: ${cnt('cancelada')+cnt('rechazada')}\n`+SERV.map(x=>`${x}: ${ok.filter(r=>r.service===x).length} · ${money(sum(r=>r.service===x))}`).join('\n')}
+ drawSm.txt=`CS Nails · Reporte de ${mes} ${a.getFullYear()}\nCitas realizadas: ${ok.length}\nCobrado este mes: ${money(cobrado)}\nVentas del mes: ${money(ventas)}\nPendiente de cobro de este mes: ${money(deudaMes)}\nTe deben en total: ${money(deudaTotal)}\nPromedio por cita: ${ok.length?money(ventas/ok.length):'$0'}\nClientas distintas: ${new Set(ok.map(r=>r.phone)).size}\nNo llegaron: ${cnt('no_asistio')}\nCanceladas o rechazadas: ${cnt('cancelada')+cnt('rechazada')}\n`+SERV.map(x=>`${x}: ${ok.filter(r=>r.service===x).length} · ${money(sum(r=>r.service===x))}`).join('\n')}
 $('smCsv').onclick=()=>{const L={pendiente:'Pendiente',confirmada:'Confirmada',rechazada:'Rechazada',cancelada:'Cancelada',realizada:'Realizada',no_asistio:'No llegó'},q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
- const rows=[['Fecha','Hora','Clienta','WhatsApp','Servicio','Lugar','Estado','Pago','Forma de pago'],...smRows.map(r=>{const w=rqWhen(r);return[`${w.getDate()}/${w.getMonth()+1}/${w.getFullYear()}`,fmt(r.t),r.name,r.phone,r.service,r.place,L[r.status]||r.status,r.status==='realizada'?Number(r.amount||0):'',r.pay_method||'']})];
+ const rows=[['Fecha','Hora','Clienta','WhatsApp','Servicio','Lugar','Estado','Costo','Pagado','Debe','Forma de pago'],...smRows.map(r=>{const w=rqWhen(r),re=r.status==='realizada';return[`${w.getDate()}/${w.getMonth()+1}/${w.getFullYear()}`,fmt(r.t),r.name,r.phone,r.service,r.place,L[r.status]||r.status,re?Number(r.price!=null?r.price:r.amount||0):'',re?Number(r.amount||0):'',re?debeDe(r):'',r.pay_method||'']})];
  const csv='﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n'),el=document.createElement('a');el.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));el.download=`Reporte-CS-Nails-${smM.getFullYear()}-${pad(smM.getMonth()+1)}.csv`;document.body.appendChild(el);el.click();el.remove();$('smM').textContent='Reporte descargado ✓'};
 $('smCp').onclick=async()=>{try{await navigator.clipboard.writeText(drawSm.txt||'');$('smM').textContent='Resumen copiado ✓ Pégalo en WhatsApp o en tus notas.'}catch(e){$('smM').textContent='No se pudo copiar.'}};
 $('smP').onclick=()=>{smM=new Date(smM.getFullYear(),smM.getMonth()-1,1);drawSm()};$('smN').onclick=()=>{smM=new Date(smM.getFullYear(),smM.getMonth()+1,1);drawSm()};
