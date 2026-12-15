@@ -138,3 +138,7 @@ grant select, insert, update, delete on public.push_subs to authenticated;
 
 -- Foto de referencia de la clienta (bucket privado "referencias"; pedir_cita recibe p_ref)
 -- Ver migración "foto_referencia" en Supabase.
+
+-- Avisos a Cristina: 2 horas antes de cada cita confirmada (cada 10 min, cron "csn-2h")
+-- y resumen de las citas de mañana a las 8:00 P.M. (02:00 UTC, cron "csn-manana").
+-- Funciones: _push, _recordatorios, _resumen_manana; columna requests.aviso2h. Ver migración "avisos_recordatorio_cristina".

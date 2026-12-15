@@ -17,9 +17,11 @@ Deno.serve(async (req) => {
   if (tipo === "nueva") { title = `Nueva cita: ${r.name}`; body = `${dia(r.wk, r.d)} · ${hora(r.t)} · ${r.service}${r.place === "A domicilio" ? " · A domicilio" : ""}`; }
   else if (tipo === "cancelada") { title = `Cita cancelada: ${r.name}`; body = `${dia(r.wk, r.d)} · ${hora(r.t)} quedó libre otra vez`; }
   else if (tipo === "espera") { title = `Lista de espera: ${r.name}`; body = r.pref ? `Prefiere: ${r.pref}` : "Quiere un lugar si se libera uno"; }
+  else if (tipo === "recordatorio") { title = `En 2 horas: ${r.name}`; body = `${hora(r.t)} · ${r.service}${r.place === "A domicilio" ? " · A domicilio" : ""} · Toca para mandarle recordatorio`; }
+  else if (tipo === "manana") { const l = (r.lista ?? []) as { name: string; t: string }[]; title = l.length === 1 ? "Mañana tienes 1 cita" : `Mañana tienes ${l.length} citas`; body = l.map((x) => `${hora(x.t)} ${x.name}`).join(" · ") + " · Toca para mandar recordatorios"; }
   else return new Response("ok");
   webpush.setVapidDetails("mailto:avisos@cs-nails.vercel.app", vapid.pub, vapid.priv);
-  const payload = JSON.stringify({ title, body, url: "/#citas", tag: `cs-${tipo}-${r.id ?? Date.now()}` });
+  const payload = JSON.stringify({ title, body, url: "/#citas", tag: `cs-${tipo}-${r.id ?? Date.now()}`, renotify: true });
   const out = await Promise.allSettled(subs.slice(0, 20).map((s: webpush.PushSubscription) => webpush.sendNotification(s, payload, { TTL: 86400, urgency: "high" })));
   const sent = out.filter((x) => x.status === "fulfilled").length;
   return new Response(JSON.stringify({ sent, total: subs.length }), { headers: { "Content-Type": "application/json" } });
