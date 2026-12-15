@@ -142,3 +142,7 @@ grant select, insert, update, delete on public.push_subs to authenticated;
 -- Avisos a Cristina: 2 horas antes de cada cita confirmada (cada 10 min, cron "csn-2h")
 -- y resumen de las citas de mañana a las 8:00 P.M. (02:00 UTC, cron "csn-manana").
 -- Funciones: _push, _recordatorios, _resumen_manana; columna requests.aviso2h. Ver migración "avisos_recordatorio_cristina".
+
+-- Cobros y reporte: columnas requests.amount, pay_method, closed_at; estados "realizada" y "no_asistio";
+-- función cerrar_cita(id, ok, monto, forma); cron "csn-reporte" (20:05 hora local) avisa el último día del mes.
+-- Ver migración "cobros_y_reporte_mensual".

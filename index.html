@@ -425,6 +425,8 @@ input,select,textarea{width:100%;border:2px solid #e5d6cc;border-radius:12px;pad
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi{background:#fff;border-radius:16px;padding:12px 14px}.kpi b{display:block;font:clamp(30px,8vw,40px)/1 'Titan One',sans-serif;color:var(--wine)}.kpi span{font-size:13px;color:#7a6a5c;font-weight:700}
 .stb{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 2.2em;gap:8px;align-items:center;margin:6px 0;font-size:14px;font-weight:700}.stb i{display:block;height:14px;border-radius:99px;background:var(--hot)}.stb em{font-style:normal;text-align:right;color:var(--wine)}
 #ruT{font-size:15px;line-height:1.5}
+.pay{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:10px;background:#faf3ee;border-radius:14px;padding:10px}.pay .money{display:flex;align-items:center;gap:6px;font-weight:800;color:var(--wine);font-size:20px}.pay .money input{font-size:20px;font-weight:700;padding:8px 10px}.pay .chips .chip{min-height:40px;padding:6px 12px;font-size:14px}
+.paid{font-weight:800;color:var(--green)!important}
 .rh{font:italic 600 26px 'Cormorant Garamond',serif;color:var(--green);margin:18px 0 8px}
 .seg button[aria-selected=true]{background:var(--wine);color:var(--cream)}
 .wkn{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
@@ -508,6 +510,9 @@ input,select,textarea{width:100%;border:2px solid #e5d6cc;border-radius:12px;pad
    <p class="msg" id="rqM"></p>
    <div class="rh">Por confirmar</div>
    <div id="rqP"><p class="small">Cargando…</p></div>
+   <div class="rh">Por cobrar</div>
+   <p class="small" style="margin:0 0 8px">Citas que ya pasaron: anota cuánto te pagaron para tu reporte del mes.</p>
+   <div id="rqC"></div>
    <div class="rh">Próximas citas</div>
    <div id="rqU"></div>
    <div class="rh">Lista de espera</div>
@@ -546,10 +551,13 @@ input,select,textarea{width:100%;border:2px solid #e5d6cc;border-radius:12px;pad
   <div id="tM" class="hide">
    <div class="wkn"><button class="nav" id="smP" aria-label="Mes anterior">‹</button><b id="smT"></b><button class="nav" id="smN" aria-label="Mes siguiente">›</button></div>
    <div class="kpis" id="smK"></div>
-   <div class="rh">Servicios más pedidos</div><div id="smS"></div>
+   <div class="row"><button class="btn main" id="smCsv" style="flex:none">Descargar reporte (Excel)</button><button class="btn soft" id="smCp" style="flex:none">Copiar resumen</button></div>
+   <p class="msg" id="smM"></p>
+   <div class="rh">Ingresos por servicio</div><div id="smS"></div>
+   <div class="rh">Forma de pago</div><div id="smF"></div>
    <div class="rh">Días con más citas</div><div id="smD"></div>
    <div class="rh">Estudio o domicilio</div><div id="smL"></div>
-   <p class="small">Cuenta las citas confirmadas del mes. Las pendientes, canceladas y rechazadas salen aparte arriba.</p>
+   <p class="small">Cuenta las citas marcadas como "Realizada" en Citas → Por cobrar, según la fecha de la cita.</p>
   </div>
 
   <div id="tS" class="hide">
@@ -872,7 +880,7 @@ drawCat();
 const MAPRE=/https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|maps\.google\.com|www\.google\.com\/maps|google\.com\/maps)[^\s·]*/g;
 const mapOf=a=>{const m=String(a||'').match(MAPRE);return m?m[0]:''};
 let reqs=[];
-async function loadReqs(){if(!window.sb||!admin)return;const{data,error}=await sb.from('requests').select('*').order('created_at',{ascending:false}).limit(60);if(error){$('rqM').textContent='No se pudieron cargar las citas.';return}reqs=data;drawReqs();const need=reqs.map(r=>r.ref_path).filter(p=>p&&!refUrls[p]);if(need.length){const{data:u}=await sb.storage.from('referencias').createSignedUrls(need,86400);(u||[]).forEach(x=>{if(x.signedUrl)refUrls[x.path]=x.signedUrl});drawReqs()}}
+async function loadReqs(){if(!window.sb||!admin)return;const{data,error}=await sb.from('requests').select('*').order('created_at',{ascending:false}).limit(250);if(error){$('rqM').textContent='No se pudieron cargar las citas.';return}reqs=data;drawReqs();const need=reqs.map(r=>r.ref_path).filter(p=>p&&!refUrls[p]);if(need.length){const{data:u}=await sb.storage.from('referencias').createSignedUrls(need,86400);(u||[]).forEach(x=>{if(x.signedUrl)refUrls[x.path]=x.signedUrl});drawReqs()}}
 const refUrls={};
 const rqWhen=r=>{const dt=addD(parse(r.wk),r.d),[h,m]=r.t.split(':').map(Number);return new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),h,m)};
 const dayLbl=d=>{const t0=new Date(today.getFullYear(),today.getMonth(),today.getDate()),n=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-t0)/864e5);return n===0?'Hoy':n===1?'Mañana':''};
@@ -886,22 +894,39 @@ function rqTexts(r){const d=rqWhen(r),day=`${DN[r.d]} ${d.getDate()} de ${MO[d.g
  v={nombre:String(r.name||'').split(' ')[0],dia:day,hora:hr,servicio:r.service,lugar:dom?'A domicilio (con costo extra)':'En estudio',cuando:lbl==='Mañana'?'de mañana':lbl==='Hoy'?'de hoy':'del '+day.toLowerCase()},
  fill=t=>t.replace(/\{(nombre|dia|hora|servicio|lugar|cuando)\}/g,(_,k)=>v[k]);
  return{when:`${day} · ${hr}`,ok:fill(msgT('ok')),no:fill(msgT('no')),rec:fill(msgT('rec'))}}
-function drawReqs(){const now=new Date(),p=reqs.filter(r=>r.status==='pendiente').sort((a,b)=>rqWhen(a)-rqWhen(b)),
- up=reqs.filter(r=>r.status==='confirmada'&&rqWhen(r)>=new Date(now-3*36e5)).sort((a,b)=>rqWhen(a)-rqWhen(b)),
- o=reqs.filter(r=>r.status==='rechazada'||(r.status==='confirmada'&&rqWhen(r)<new Date(now-3*36e5))).slice(0,15);
- $('segR').textContent=p.length?`Citas (${p.length})`:'Citas';
+function drawReqs(){const ae=document.activeElement;if(ae&&ae.dataset&&ae.dataset.amt){clearTimeout(drawReqs.t);drawReqs.t=setTimeout(drawReqs,4000);return}const now=new Date(),p=reqs.filter(r=>r.status==='pendiente').sort((a,b)=>rqWhen(a)-rqWhen(b)),
+ up=reqs.filter(r=>r.status==='confirmada'&&rqWhen(r)>=now).sort((a,b)=>rqWhen(a)-rqWhen(b)),
+ pc=reqs.filter(r=>(r.status==='confirmada'&&rqWhen(r)<now)||payEdit===r.id).sort((a,b)=>rqWhen(a)-rqWhen(b)),
+ o=reqs.filter(r=>['rechazada','cancelada','realizada','no_asistio'].includes(r.status)&&payEdit!==r.id).sort((a,b)=>rqWhen(b)-rqWhen(a)).slice(0,20);
+ const nb=p.length+pc.filter(r=>r.status==='confirmada').length;$('segR').textContent=nb?`Citas (${nb})`:'Citas';
  const card=r=>{const T=rqTexts(r),lbl=r.status==='confirmada'?dayLbl(rqWhen(r)):'',mp=mapOf(r.address);
   const btns=r.status==='pendiente'?`<a class="btn ok" data-ok="${esc(r.id)}" href="${esc(waTo(r.phone,T.ok))}" target="_blank" rel="noopener">Confirmar y avisar</a><button class="btn soft" data-no="${esc(r.id)}">Rechazar</button><button class="btn soft" data-mv="${esc(r.id)}">Cambiar horario</button>`
    :r.status==='confirmada'&&rqWhen(r)>=now?`<a class="btn ok" href="${esc(waTo(r.phone,T.rec))}" target="_blank" rel="noopener">Mandar recordatorio</a><button class="btn soft" data-mv="${esc(r.id)}">Cambiar horario</button>${rqAsk===r.id?`<button class="btn main" data-cxa="${esc(r.id)}">Sí, cancelar</button><button class="btn soft" data-cxn="1">No</button>`:`<button class="btn soft" data-cxq="${esc(r.id)}">Cancelar</button>`}`
+   :(r.status==='confirmada'&&rqWhen(r)<now)||payEdit===r.id?payForm(r)
+   :r.status==='realizada'?`<button class="btn soft" data-edit="${esc(r.id)}">Editar pago</button>`
    :r.status==='rechazada'?`<a class="btn soft" href="${esc(waTo(r.phone,T.no))}" target="_blank" rel="noopener">Avisarle</a><button class="btn soft" data-del="${esc(r.id)}">Borrar</button>`
    :`<button class="btn soft" data-del="${esc(r.id)}">Borrar</button>`;
-  return`<div class="req ${esc(r.status)}"><div class="rq1"><b>${esc(r.name)}</b><span class="rs ${lbl?'hot':''}">${lbl||(r.status==='pendiente'?'Pendiente':r.status==='confirmada'?'Confirmada':'Rechazada')}</span></div><p class="rw">${T.when}</p><p>${esc(r.service)} · ${esc(r.place)}${(()=>{const t=String(r.address||'').replace(MAPRE,'').split(' · ').map(x=>x.trim()).filter(Boolean).join(' · ');return t?' · '+esc(t):(mapOf(r.address)?' · ubicación en el mapa':'')})()}</p>${r.notes?`<p>“${esc(r.notes)}”</p>`:''}${r.ref_path&&refUrls[r.ref_path]?`<a class="rqimg" href="${esc(refUrls[r.ref_path])}" target="_blank" rel="noopener"><img src="${esc(refUrls[r.ref_path])}" alt="Foto de referencia de ${esc(r.name)}"></a>`:''}<p>WhatsApp: ${esc(r.phone)}</p>
+  return`<div class="req ${esc(r.status)}"><div class="rq1"><b>${esc(r.name)}</b><span class="rs ${lbl?'hot':''}">${lbl||({pendiente:'Pendiente',confirmada:'Confirmada',rechazada:'Rechazada',cancelada:'Cancelada',realizada:'Realizada',no_asistio:'No llegó'}[r.status]||r.status)}</span></div><p class="rw">${T.when}</p>${r.status==='realizada'?`<p class="paid">${money(r.amount)}${r.pay_method?' · '+esc(r.pay_method):''}</p>`:''}<p>${esc(r.service)} · ${esc(r.place)}${(()=>{const t=String(r.address||'').replace(MAPRE,'').split(' · ').map(x=>x.trim()).filter(Boolean).join(' · ');return t?' · '+esc(t):(mapOf(r.address)?' · ubicación en el mapa':'')})()}</p>${r.notes?`<p>“${esc(r.notes)}”</p>`:''}${r.ref_path&&refUrls[r.ref_path]?`<a class="rqimg" href="${esc(refUrls[r.ref_path])}" target="_blank" rel="noopener"><img src="${esc(refUrls[r.ref_path])}" alt="Foto de referencia de ${esc(r.name)}"></a>`:''}<p>WhatsApp: ${esc(r.phone)}</p>
   <div class="row">${btns}${r.status==='pendiente'?`<a class="btn soft" href="${esc(waTo(r.phone,'Hola '+r.name+', '))}" target="_blank" rel="noopener">Escribirle</a>`:''}${mp?`<a class="btn soft" href="${esc(mp)}" target="_blank" rel="noopener">Ver en mapa</a>`:''}</div></div>`};
  $('rqP').innerHTML=p.length?p.map(card).join(''):'<p class="small">No hay citas por confirmar.</p>';
+ $('rqC').innerHTML=pc.length?pc.map(card).join(''):'<p class="small">No hay citas por cobrar.</p>';
  $('rqU').innerHTML=up.length?up.map(card).join(''):'<p class="small">Aquí salen las citas confirmadas que vienen, con botón para mandar recordatorio.</p>';
- $('rqO').innerHTML=o.length?o.map(card).join(''):'<p class="small">Aquí aparecen las citas pasadas y las rechazadas.</p>'}
+ $('rqO').innerHTML=o.length?o.map(card).join(''):'<p class="small">Aquí aparecen las citas realizadas, canceladas y rechazadas.</p>'}
+const money=n=>Number(n||0).toLocaleString('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0});
+const payM={};let payEdit=null;
+function payForm(r){const m=payM[r.id]||r.pay_method||'Efectivo';payM[r.id]=m;
+ return`<div class="pay"><label class="money">$ <input type="number" inputmode="decimal" min="0" step="10" placeholder="¿Cuánto pagó?" data-amt="${esc(r.id)}" value="${r.amount!=null?esc(r.amount):''}" aria-label="Cuánto pagó"></label>
+ <div class="chips">${['Efectivo','Transferencia','Tarjeta'].map(x=>`<button class="chip" aria-pressed="${x===m}" data-pm="${esc(r.id)}" data-v="${x}">${x}</button>`).join('')}</div>
+ <div class="row" style="margin:0"><button class="btn ok" data-done="${esc(r.id)}">Realizada ✓</button><button class="btn soft" data-noshow="${esc(r.id)}">No llegó</button>${payEdit===r.id?`<button class="btn soft" data-pcx="1">Cancelar</button>`:''}</div></div>`}
 let rqAsk=null;
 $('tR').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.pm){payM[b.dataset.pm]=b.dataset.v;b.parentElement.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));return}
+ if(b.dataset.edit){payEdit=b.dataset.edit;drawReqs();return}
+ if(b.dataset.pcx){payEdit=null;drawReqs();return}
+ if(b.dataset.done||b.dataset.noshow){const id=b.dataset.done||b.dataset.noshow,ok=!!b.dataset.done,inp=$('tR').querySelector(`input[data-amt="${id}"]`),amt=inp&&inp.value!==''?Number(inp.value):null;
+  if(ok&&(amt===null||isNaN(amt))){$('rqM').textContent='Escribe cuánto pagó (puede ser 0).';inp&&inp.focus();return}
+  b.disabled=true;const{error}=await sb.rpc('cerrar_cita',{p_id:id,p_ok:ok,p_amount:ok?amt:null,p_method:ok?payM[id]:null});
+  if(error){$('rqM').textContent='No se pudo guardar.';b.disabled=false;return}payEdit=null;$('rqM').textContent=ok?`Guardado: ${money(amt)} ✓`:'Marcada como "No llegó".';await loadReqs();return}
  if(b.dataset.cxq){rqAsk=b.dataset.cxq;drawReqs();return}
  if(b.dataset.cxn){rqAsk=null;drawReqs();return}
  if(b.dataset.cxa){b.disabled=true;rqAsk=null;const r=reqs.find(x=>x.id===b.dataset.cxa);const{error}=await sb.rpc('cancelar_cita_admin',{p_id:b.dataset.cxa});
@@ -939,7 +964,7 @@ async function drawMis(){const l=getTk();if(!l.length||!window.sb){$('mcL').inne
  const{data,error}=await sb.rpc('mis_citas',{p_tokens:l.map(x=>x.tk)});if(error){$('mcL').innerHTML='<p class="small">No se pudieron cargar. Revisa tu internet.</p>';return}
  const now=new Date(),rows=(data||[]).map(r=>({...r,when:tkDate(r)})).sort((a,b)=>a.when-b.when);
  setTk(l.filter(x=>{const r=rows.find(y=>y.token===x.tk);return r&&r.when>new Date(now-30*864e5)}));drawMisB();
- $('mcL').innerHTML=rows.length?rows.map(r=>{const past=r.when<now,st=past&&r.status!=='cancelada'&&r.status!=='rechazada'?'pasada':r.status,lbl={pendiente:'Esperando confirmación',confirmada:'Confirmada',cancelada:'Cancelada',rechazada:'No disponible',pasada:'Ya pasó'}[st]||st,
+ $('mcL').innerHTML=rows.length?rows.map(r=>{const past=r.when<now,st=past&&['pendiente','confirmada'].includes(r.status)?'pasada':r.status,lbl={pendiente:'Esperando confirmación',confirmada:'Confirmada',cancelada:'Cancelada',rechazada:'No disponible',pasada:'Ya pasó',realizada:'Realizada ✓',no_asistio:'No asististe'}[st]||st,
   live=!past&&(r.status==='pendiente'||r.status==='confirmada'),ask=mcCancel===r.token;
   return`<div class="mc ${esc(st)}"><b>${DN[r.d]} ${r.when.getDate()} de ${MO[r.when.getMonth()]} · ${fmt(r.t)}</b><p>${esc(r.service)} · ${esc(r.place)}</p><p><b style="display:inline">${lbl}</b></p>
    ${live?`<div class="row">${ask?`<button class="btn main" data-cx="${esc(r.token)}" data-mv="${mcMove?1:''}">Sí, ${mcMove?'cambiar horario':'cancelar mi cita'}</button><button class="btn soft" data-no="1">No</button>`:`<button class="btn soft" data-ask="${esc(r.token)}">Cambiar horario</button><button class="btn soft" data-askc="${esc(r.token)}">Cancelar</button>`}</div>`:''}</div>`}).join(''):'<p class="small">No tienes citas guardadas en este teléfono.</p>'}
@@ -1014,14 +1039,23 @@ $('qrB').onclick=async()=>{const q=await loadQr(),qr=q(0,'H');qr.addData('https:
 
 /* ---------- resumen del mes ---------- */
 let smM=new Date(today.getFullYear(),today.getMonth(),1);
-async function drawSm(){if(!window.sb||!admin)return;const a=smM,b=new Date(a.getFullYear(),a.getMonth()+1,1);$('smT').textContent=`${MO[a.getMonth()][0].toUpperCase()+MO[a.getMonth()].slice(1)} ${a.getFullYear()}`;
- const{data,error}=await sb.from('requests').select('wk,d,t,service,place,phone,status').gte('wk',key(addD(a,-7))).lt('wk',key(b));if(error){$('smK').innerHTML='<p class="small">No se pudo cargar.</p>';return}
- const all=(data||[]).filter(r=>{const w=rqWhen(r);return w>=a&&w<b}),ok=all.filter(r=>r.status==='confirmada'),cnt=st=>all.filter(r=>r.status===st).length;
- $('smK').innerHTML=[[ok.length,'Citas confirmadas'],[new Set(ok.map(r=>r.phone)).size,'Clientas distintas'],[cnt('pendiente'),'Por confirmar'],[cnt('cancelada')+cnt('rechazada'),'Canceladas o rechazadas']].map(([n,l])=>`<div class="kpi"><b>${n}</b><span>${l}</span></div>`).join('');
- const bars=(el,pairs)=>{const mx=Math.max(1,...pairs.map(p=>p[1]));$(el).innerHTML=pairs.some(p=>p[1])?pairs.map(([l,v])=>`<div class="stb"><span>${esc(l)}</span><i style="width:${Math.max(v?4:0,v/mx*100)}%"></i><em>${v}</em></div>`).join(''):'<p class="small">Sin citas confirmadas este mes.</p>'};
- bars('smS',SERV.map(x=>[x,ok.filter(r=>r.service===x).length]).sort((p,q)=>q[1]-p[1]));
+let smRows=[];
+async function drawSm(){if(!window.sb||!admin)return;const a=smM,b=new Date(a.getFullYear(),a.getMonth()+1,1),mes=MO[a.getMonth()];$('smT').textContent=`${mes[0].toUpperCase()+mes.slice(1)} ${a.getFullYear()}`;$('smM').textContent='';
+ const{data,error}=await sb.from('requests').select('wk,d,t,name,service,place,phone,status,amount,pay_method').gte('wk',key(addD(a,-7))).lt('wk',key(b)).limit(2000);if(error){$('smK').innerHTML='<p class="small">No se pudo cargar.</p>';return}
+ const all=(data||[]).filter(r=>{const w=rqWhen(r);return w>=a&&w<b});smRows=all.sort((x,y)=>rqWhen(x)-rqWhen(y));const ok=all.filter(r=>r.status==='realizada'),cnt=st=>all.filter(r=>r.status===st).length,tot=ok.reduce((s,r)=>s+Number(r.amount||0),0),
+  porCobrar=all.filter(r=>r.status==='confirmada'&&rqWhen(r)<new Date()).length;
+ $('smK').innerHTML=[[ok.length,'Citas realizadas'],[money(tot),'Ingresos del mes'],[ok.length?money(tot/ok.length):'$0','Promedio por cita'],[new Set(ok.map(r=>r.phone)).size,'Clientas distintas'],[porCobrar,'Por cobrar (sin anotar)'],[cnt('no_asistio'),'No llegaron'],[cnt('cancelada')+cnt('rechazada'),'Canceladas o rechazadas'],[cnt('confirmada')+cnt('pendiente')-porCobrar,'Por venir']].map(([n,l])=>`<div class="kpi"><b>${n}</b><span>${l}</span></div>`).join('');
+ const bars=(el,pairs,fmtV)=>{const mx=Math.max(1,...pairs.map(p=>p[1]));$(el).innerHTML=pairs.some(p=>p[1])?pairs.map(([l,v,x])=>`<div class="stb"><span>${esc(l)}</span><i style="width:${Math.max(v?4:0,v/mx*100)}%"></i><em>${fmtV?fmtV(v):v}${x?` <small>(${x})</small>`:''}</em></div>`).join(''):'<p class="small">Sin citas realizadas este mes.</p>'};
+ const sum=f=>ok.filter(f).reduce((s,r)=>s+Number(r.amount||0),0);
+ bars('smS',SERV.map(x=>[x,sum(r=>r.service===x),ok.filter(r=>r.service===x).length]).sort((p,q)=>q[1]-p[1]),money);
+ bars('smF',['Efectivo','Transferencia','Tarjeta'].map(x=>[x,sum(r=>r.pay_method===x)]),money);
  bars('smD',DN.map((x,i)=>[x,ok.filter(r=>r.d===i).length]));
- bars('smL',[['Estudio',ok.filter(r=>r.place==='Estudio').length],['A domicilio',ok.filter(r=>r.place==='A domicilio').length]])}
+ bars('smL',[['Estudio',ok.filter(r=>r.place==='Estudio').length],['A domicilio',ok.filter(r=>r.place==='A domicilio').length]]);
+ drawSm.txt=`CS Nails · Reporte de ${mes} ${a.getFullYear()}\nCitas realizadas: ${ok.length}\nIngresos: ${money(tot)}\nPromedio por cita: ${ok.length?money(tot/ok.length):'$0'}\nClientas distintas: ${new Set(ok.map(r=>r.phone)).size}\nNo llegaron: ${cnt('no_asistio')}\nCanceladas o rechazadas: ${cnt('cancelada')+cnt('rechazada')}\n`+SERV.map(x=>`${x}: ${ok.filter(r=>r.service===x).length} · ${money(sum(r=>r.service===x))}`).join('\n')}
+$('smCsv').onclick=()=>{const L={pendiente:'Pendiente',confirmada:'Confirmada',rechazada:'Rechazada',cancelada:'Cancelada',realizada:'Realizada',no_asistio:'No llegó'},q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+ const rows=[['Fecha','Hora','Clienta','WhatsApp','Servicio','Lugar','Estado','Pago','Forma de pago'],...smRows.map(r=>{const w=rqWhen(r);return[`${w.getDate()}/${w.getMonth()+1}/${w.getFullYear()}`,fmt(r.t),r.name,r.phone,r.service,r.place,L[r.status]||r.status,r.status==='realizada'?Number(r.amount||0):'',r.pay_method||'']})];
+ const csv='﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n'),el=document.createElement('a');el.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));el.download=`Reporte-CS-Nails-${smM.getFullYear()}-${pad(smM.getMonth()+1)}.csv`;document.body.appendChild(el);el.click();el.remove();$('smM').textContent='Reporte descargado ✓'};
+$('smCp').onclick=async()=>{try{await navigator.clipboard.writeText(drawSm.txt||'');$('smM').textContent='Resumen copiado ✓ Pégalo en WhatsApp o en tus notas.'}catch(e){$('smM').textContent='No se pudo copiar.'}};
 $('smP').onclick=()=>{smM=new Date(smM.getFullYear(),smM.getMonth()-1,1);drawSm()};$('smN').onclick=()=>{smM=new Date(smM.getFullYear(),smM.getMonth()+1,1);drawSm()};
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.t==='tM')drawSm();if(b&&b.dataset.t==='tR')loadWl()});
 
@@ -1101,7 +1135,7 @@ $('pinF').onclick=async()=>{const em=$('pinE').value.trim();if(!/@/.test(em)){$(
 ['pinE','pinA','pinB'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$('pinOk').click()}));
 if(sb)sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')open('change')});
 let taps=0,tt;document.querySelector('.logo').addEventListener('click',()=>{if(window.ADMIN)return;taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,2500);if(taps>=5){taps=0;open('enter')}});
-const viaHash=async()=>{const h=location.hash;if(h==='#panel'||h==='#citas'){history.replaceState(null,'',location.pathname);let n=0;const go=()=>{if(!$('admin').classList.contains('hide')){if(h==='#citas')$('segR').click();$('admin').scrollIntoView()}else if(n++<40)setTimeout(go,150)};setTimeout(go,150);return}
+const viaHash=async()=>{const h=location.hash;if(h==='#panel'||h==='#citas'||h==='#resumen'){history.replaceState(null,'',location.pathname);let n=0;const go=()=>{if(!$('admin').classList.contains('hide')){if(h==='#citas')$('segR').click();if(h==='#resumen')document.querySelector('#seg [data-t="tM"]').click();$('admin').scrollIntoView()}else if(n++<40)setTimeout(go,150)};setTimeout(go,150);return}
  if(h==='#cristina'){history.replaceState(null,'',location.pathname);if(await window.adminReady)$('admin').scrollIntoView();else open('enter')}};
 addEventListener('hashchange',viaHash);setTimeout(viaHash,300);
 $('pinCh').onclick=()=>open('change');
