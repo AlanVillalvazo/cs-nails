@@ -16,3 +16,11 @@ Se publica en Vercel: https://cs-nails.vercel.app
 - La clienta puede agregar la cita a su calendario (`/api/cita` genera el .ics con aviso un día antes y 2 horas antes).
 - Cristina entra tocando el logo 5 veces (o con `#cristina`) con su correo y contraseña, y confirma o rechaza en la pestaña **Citas**.
 - Solo las cuentas en la tabla `admins` pueden cambiar algo.
+
+## Más funciones
+- **Mis citas**: la clienta ve, cancela o cambia sus citas desde el mismo teléfono (código guardado en el teléfono; `mis_citas`, `cancelar_cita`).
+- **Lista de espera** (`unirse_espera`): Cristina la ve en Citas y avisa por WhatsApp cuando se libera un lugar.
+- **Avisos**: función `aviso` de Supabase (supabase/functions/aviso) manda notificaciones al teléfono de Cristina; se activan en Citas → "Activar avisos". En iPhone, solo con la app instalada.
+- **Ajustes**: promoción, reglas "Antes de tu cita", reseñas de clientas y código QR.
+- **Resumen** del mes: citas confirmadas, clientas, servicios y días.
+- SQL de estas funciones: `supabase/mejoras.sql`.

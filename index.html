@@ -87,6 +87,9 @@ button,a,.logo,.slot,.cc,.ph,.chip{touch-action:manipulation}
 .foot{text-align:center;font:italic 600 18px 'Archivo Narrow',sans-serif;color:var(--green);margin-top:12px}
 .empty{text-align:center;padding:30px 10px;color:#7a6a5c}
 .empty b{display:block;font:italic 600 26px 'Cormorant Garamond',serif;color:var(--wine)}
+.promo{display:flex;gap:10px;align-items:center;background:#fde4ec;color:var(--wine);border-radius:16px;padding:12px 14px;margin:14px 0 4px;font-weight:800;font-size:15px;line-height:1.35}.promo svg{flex:none}
+.mis{display:block;margin:10px auto 0;border:2px solid var(--wine);background:#fff;color:var(--wine);border-radius:99px;padding:8px 18px;font-weight:800;min-height:44px}
+.espera{display:block;width:100%;margin-top:16px;border:2px dashed var(--pink);background:transparent;border-radius:16px;padding:12px 14px;color:#6b5a4e;font-size:14px;text-align:center;line-height:1.4}.espera b{display:block;color:var(--wine);font-size:15px}
 .hint{font-size:13px;color:#8b7a6a;text-align:center;margin:6px 0 0}
 </style>
 <main class="wrap">
@@ -96,9 +99,12 @@ button,a,.logo,.slot,.cc,.ph,.chip{touch-action:manipulation}
    <div class="range" id="rg">Cargando…</div>
    <button class="nav" id="next" aria-label="Semana siguiente">›</button>
   </div>
+  <div class="promo hide" id="promo"><svg width="22" height="22" viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-10Q1-1 10 0Q1 1 0 10Q-1 1-10 0Q-1-1 0-10Z" fill="#e8357a"/></svg><span id="promoT"></span></div>
   <p class="hint" id="hint">Toca un horario disponible para pedir tu cita</p>
+  <button class="mis hide" id="misB">Mis citas</button>
   <div class="days" id="days"></div>
   <div class="foot" id="note"></div>
+  <button class="espera" id="wlB"><b id="wlT">¿No encuentras horario?</b>Anótate en la lista de espera y Cristina te avisa si se libera un lugar.</button>
  </section>
 </main>
 
@@ -146,12 +152,28 @@ button,a,.logo,.slot,.cc,.ph,.chip{touch-action:manipulation}
 </div>
 
 <style>
+.rev{padding-block:30px 10px;color:var(--cream)}
+.rev h2{font:clamp(44px,11vw,72px)/.9 'Monsieur La Doulaise',cursive;color:var(--pink);margin:0 0 14px;font-weight:400}
+.rvs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.rvc{flex:0 0 min(78%,300px);scroll-snap-align:start;background:var(--cream);color:var(--ink);border-radius:20px;overflow:hidden;margin:0}
+.rvc img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:#eee}
+.rvc figcaption{padding:10px 14px 14px;font-size:15px}.rvc b{color:var(--wine);display:block}
+.rvn{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+</style>
+<section class="wrap rev hide" id="rev" aria-labelledby="revT">
+ <h2 id="revT">Lo que dicen mis clientas</h2>
+ <div class="rvs" id="rvs"></div>
+ <div class="rvn"><button class="nav" id="rvP" aria-label="Anterior">‹</button><button class="nav" id="rvN" aria-label="Siguiente">›</button></div>
+</section>
+
+<style>
 .info{color:var(--cream);padding-block:34px 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px}
 .info h2{font:clamp(40px,9vw,56px)/1 'Monsieur La Doulaise',cursive;color:var(--pink);margin:0 0 8px;font-weight:400}
 .info p{margin:0 0 6px}
 .wa{display:inline-flex;align-items:center;gap:10px;background:var(--olive);color:#24300f;text-decoration:none;font-weight:800;border-radius:99px;padding:12px 20px;margin-top:8px}
 .steps{display:grid;gap:8px;margin:0;padding:0;list-style:none}
 .steps li{display:flex;gap:10px;align-items:flex-start}
+.rl li::before{content:"";flex:none;width:10px;height:10px;margin-top:8px;border-radius:50%;background:var(--pink)}
 .steps i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--pink);color:var(--wine);font:800 14px/28px Nunito;text-align:center;font-style:normal}
 </style>
 <section class="wrap info">
@@ -160,8 +182,12 @@ button,a,.logo,.slot,.cc,.ph,.chip{touch-action:manipulation}
   <ol class="steps">
    <li><i>1</i><span>Elige un horario disponible de la semana.</span></li>
    <li><i>2</i><span>Escoge tu servicio y si lo quieres a domicilio.</span></li>
-   <li><i>3</i><span>Envía tu solicitud por WhatsApp; Cristina te confirma.</span></li>
+   <li><i>3</i><span>Aparta tu horario; Cristina te confirma por WhatsApp.</span></li>
   </ol>
+ </div>
+ <div class="hide" id="rulesBox">
+  <h2>Antes de tu cita</h2>
+  <ul class="steps rl" id="rules"></ul>
  </div>
  <div>
   <h2>Contacto</h2>
@@ -213,6 +239,29 @@ button,a,.logo,.slot,.cc,.ph,.chip{touch-action:manipulation}
 </section>
 <style>.demo{background:var(--wine2);color:#f3d6dc;text-align:center;padding:18px;font-size:14px}.demo button{border:0;background:transparent;color:var(--pink);font-weight:800;text-decoration:underline;min-height:44px}</style>
 <footer class="demo">CS Nails · Cristina Silva · Jáuregui, Allende, N.L</footer>
+<div class="sheet hide" id="mcS" role="dialog" aria-modal="true" aria-labelledby="mcT">
+ <div class="card">
+  <h3 id="mcT">Mis citas</h3>
+  <p class="small" style="margin-top:0">Las citas que apartaste desde este teléfono.</p>
+  <div id="mcL"><p class="small">Cargando…</p></div>
+  <p class="msg" id="mcM"></p>
+  <button class="btn soft" id="mcX" style="width:100%;margin-top:12px">Cerrar</button>
+ </div>
+</div>
+<div class="sheet hide" id="wlS" role="dialog" aria-modal="true" aria-labelledby="wlH">
+ <div class="card">
+  <div id="wlF">
+  <h3 id="wlH">Lista de espera</h3>
+  <p class="when" id="wlW"></p>
+  <label for="wN">Tu nombre</label><input id="wN" autocomplete="name" placeholder="Nombre y apellido">
+  <label for="wP">Tu WhatsApp</label><input id="wP" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="10 dígitos">
+  <label for="wR">¿Qué días u horas te acomodan? (opcional)</label><input id="wR" placeholder="Ej. martes o jueves en la tarde">
+  <p class="small" id="wlM"></p>
+  <div class="row"><button class="btn soft" id="wlX">Cancelar</button><button class="btn main" id="wlGo">Anotarme</button></div>
+  </div>
+  <div id="wlOk" class="hide" style="text-align:center"><h3>¡Anotada!</h3><p>Si se libera un lugar esta semana, Cristina te escribe por WhatsApp.</p><button class="btn soft" id="wlX2" style="width:100%">Cerrar</button></div>
+ </div>
+</div>
 <div class="sheet hide" id="pinS" role="dialog" aria-modal="true" aria-labelledby="pinT">
  <div class="card" style="text-align:center">
   <h3 id="pinT">Hola, Cristina</h3>
@@ -267,6 +316,7 @@ input,select,textarea{width:100%;border:2px solid #e5d6cc;border-radius:12px;pad
   </div>
   <label for="fT">Diseño o comentarios (opcional)</label>
   <textarea id="fT" rows="2" placeholder="Ej. francés con brillos, largo medio, retiro"></textarea>
+  <details class="rdet hide" id="shRules"><summary>Antes de tu cita (léelo, por favor)</summary><ul id="shRl"></ul></details>
   <div class="row">
    <button class="btn soft" id="shX">Cancelar</button>
    <button class="btn main" id="shGo" aria-disabled="true">Apartar mi cita</button>
@@ -289,14 +339,20 @@ input,select,textarea{width:100%;border:2px solid #e5d6cc;border-radius:12px;pad
 <style>
 .admin{background:var(--cream);padding:30px 0 80px;margin-top:10px}
 .admin h2{font:clamp(44px,10vw,62px)/1 'Monsieur La Doulaise',cursive;color:var(--wine);margin:0;font-weight:400}
-.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#ecdfd6;border-radius:99px;padding:4px;margin:16px 0 20px;position:sticky;top:8px;z-index:6}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#ecdfd6;border-radius:24px;padding:4px;margin:16px 0 20px;position:sticky;top:8px;z-index:6}
 .seg button{border:0;background:transparent;border-radius:99px;min-height:44px;font-weight:800;font-size:14px;color:var(--wine);padding:0 4px}
+.mc{background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:10px;border-left:6px solid var(--pink)}.mc.confirmada{border-left-color:var(--olive)}.mc.cancelada,.mc.rechazada,.mc.pasada{opacity:.55}.mc b{color:var(--wine)}.mc p{margin:2px 0;font-size:14px}.mc .row{margin-top:8px}.mc .btn{min-height:42px;padding:8px 14px;font-size:14px}
 .req{background:#fff;border-radius:16px;padding:14px;border-left:6px solid var(--pink);margin-bottom:10px}.req.pendiente{border-left-color:var(--hot)}.req.confirmada{border-left-color:var(--olive)}.req.rechazada{opacity:.6}
 .rq1{display:flex;justify-content:space-between;gap:8px;align-items:center}.rq1 b{font-size:17px;color:var(--wine)}.rs.hot{background:var(--hot);color:#fff}
 .rs{font-size:12px;font-weight:800;background:#f6e3e7;color:var(--wine);border-radius:99px;padding:2px 10px}
 .req p{margin:2px 0;font-size:14px}
 #fGeoM a{color:var(--wine);font-weight:700}
+.rdet{margin-top:14px;background:#fff;border-radius:14px;padding:10px 14px;font-size:14px}.rdet summary{font-weight:800;color:var(--wine);cursor:pointer;min-height:28px}.rdet ul{margin:8px 0 0;padding-left:18px;display:grid;gap:4px}
 .loc{display:flex;gap:8px;align-items:center;justify-content:center;width:100%}.loc.ok{background:#e3ead0;color:var(--green)}.req .rw{font:italic 600 22px 'Cormorant Garamond',serif;color:var(--green)}.req .row{margin-top:10px}.req .btn{min-height:42px;padding:8px 14px;font-size:14px}
+.pushc{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff;border:2px dashed var(--pink);border-radius:18px;padding:12px 14px;margin-bottom:8px}.pushc b{display:block;color:var(--wine)}.pushc span{font-size:13px;color:#7a6a5c}.pushc .btn{min-height:44px;padding:8px 16px}.pushc.on{border-style:solid;border-color:var(--olive)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi{background:#fff;border-radius:16px;padding:12px 14px}.kpi b{display:block;font:clamp(30px,8vw,40px)/1 'Titan One',sans-serif;color:var(--wine)}.kpi span{font-size:13px;color:#7a6a5c;font-weight:700}
+.stb{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 2.2em;gap:8px;align-items:center;margin:6px 0;font-size:14px;font-weight:700}.stb i{display:block;height:14px;border-radius:99px;background:var(--hot)}.stb em{font-style:normal;text-align:right;color:var(--wine)}
+#ruT{font-size:15px;line-height:1.5}
 .rh{font:italic 600 26px 'Cormorant Garamond',serif;color:var(--green);margin:18px 0 8px}
 .seg button[aria-selected=true]{background:var(--wine);color:var(--cream)}
 .wkn{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
@@ -352,7 +408,7 @@ input,select,textarea{width:100%;border:2px solid #e5d6cc;border-radius:12px;pad
   <h2>Panel de Cristina</h2>
   <p class="small">Lo que cambies aquí se ve al momento en el teléfono de todas tus clientas.</p>
   <div class="quick"><button class="mini" id="pinCh">Cambiar contraseña</button><button class="mini" id="admOut">Salir del panel</button></div>
-  <div class="seg" role="tablist" id="seg"><button role="tab" data-t="tH" aria-selected="true">Horarios</button><button role="tab" data-t="tC" aria-selected="false">Catálogo</button><button role="tab" data-t="tS" aria-selected="false">Historia</button><button role="tab" data-t="tR" aria-selected="false" id="segR">Citas</button></div>
+  <div class="seg" role="tablist" id="seg"><button role="tab" data-t="tH" aria-selected="true">Horarios</button><button role="tab" data-t="tR" aria-selected="false" id="segR">Citas</button><button role="tab" data-t="tC" aria-selected="false">Catálogo</button><button role="tab" data-t="tS" aria-selected="false">Historia</button><button role="tab" data-t="tA" aria-selected="false">Ajustes</button><button role="tab" data-t="tM" aria-selected="false">Resumen</button></div>
 
   <div id="tH">
    <div class="wkn"><button class="nav" id="aPrev" aria-label="Semana anterior">‹</button><b id="aRg"></b><button class="nav" id="aNext" aria-label="Semana siguiente">›</button></div>
@@ -375,13 +431,46 @@ input,select,textarea{width:100%;border:2px solid #e5d6cc;border-radius:12px;pad
   </div>
 
   <div id="tR" class="hide">
+   <div class="pushc" id="pushC"><div><b>Avisos en este teléfono</b><span id="pushM">Recibe una notificación cuando alguien aparte, cancele o se anote en lista de espera.</span></div><button class="btn main" id="pushB">Activar avisos</button></div>
    <p class="msg" id="rqM"></p>
    <div class="rh">Por confirmar</div>
    <div id="rqP"><p class="small">Cargando…</p></div>
    <div class="rh">Próximas citas</div>
    <div id="rqU"></div>
-   <div class="rh">Pasadas y rechazadas</div>
+   <div class="rh">Lista de espera</div>
+   <div id="wlA"><p class="small">Nadie en lista de espera.</p></div>
+   <div class="rh">Pasadas, canceladas y rechazadas</div>
    <div id="rqO"></div>
+  </div>
+
+  <div id="tA" class="hide">
+   <div class="rh" style="margin-top:0">Promoción</div>
+   <label class="sw" style="padding-top:0">Mostrar promoción en la página<input type="checkbox" id="prOn"></label>
+   <input id="prT" maxlength="140" placeholder="Ej. 10% de descuento en tu primera cita">
+   <div class="rh">Antes de tu cita</div>
+   <p class="small" style="margin-top:0">Una regla por renglón. Se muestran en la página y al apartar.</p>
+   <textarea id="ruT" rows="6"></textarea>
+   <div class="row"><button class="btn main" id="siteSv" style="flex:none">Guardar ajustes</button><span class="msg" id="siteM"></span></div>
+
+   <div class="rh">Reseñas de clientas</div>
+   <p class="small" style="margin-top:0">Sube capturas de mensajes bonitos o fotos que te manden tus clientas.</p>
+   <label class="drop" for="rvF"><b>Subir reseñas</b><span id="rvFN">Toca para elegir una o varias fotos</span><input type="file" id="rvF" accept="image/*" multiple></label>
+   <div class="upf"><input id="rvNm" placeholder="Nombre de la clienta (opcional)"><input id="rvTx" maxlength="200" placeholder="Lo que dijo (opcional)"><button class="btn main" id="rvB">Subir</button></div>
+   <p class="msg" id="rvM"></p>
+   <div class="agg" id="rvA"></div>
+
+   <div class="rh">Código QR para tus tarjetas</div>
+   <p class="small" style="margin-top:0">Imprímelo en tarjetas, en tu espejo o en tu estudio: al escanearlo abren tu página.</p>
+   <div class="gen"><img id="qrI" alt="Código QR de CS Nails"><div><div class="row" style="margin-top:0"><button class="btn main" id="qrB" style="flex:none">Generar QR</button><a class="btn ok hide" id="qrD" download="QR-CS-Nails.png">Descargar PNG</a></div><p class="small">Si no se descarga, mantén presionada la imagen para guardarla.</p></div></div>
+  </div>
+
+  <div id="tM" class="hide">
+   <div class="wkn"><button class="nav" id="smP" aria-label="Mes anterior">‹</button><b id="smT"></b><button class="nav" id="smN" aria-label="Mes siguiente">›</button></div>
+   <div class="kpis" id="smK"></div>
+   <div class="rh">Servicios más pedidos</div><div id="smS"></div>
+   <div class="rh">Días con más citas</div><div id="smD"></div>
+   <div class="rh">Estudio o domicilio</div><div id="smL"></div>
+   <p class="small">Cuenta las citas confirmadas del mes. Las pendientes, canceladas y rechazadas salen aparte arriba.</p>
   </div>
 
   <div id="tS" class="hide">
@@ -465,7 +554,7 @@ function render(){
    const[h,m]=s.t.split(':').map(Number);const past=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),h,m)<now;
    const busy=s.s!=='libre';const cls=busy?'busy':past?'past':'free';
    return`<button class="slot ${cls}" data-d="${i}" data-s="${j}" ${busy||past?'disabled':''} aria-label="${DN[i]} ${fmt(s.t)} ${busy?'agendada':'disponible'}">${s.tag?`<span class="tg">${esc(s.tag).toUpperCase()}</span>`:''}<span class="st">${busy?(s.s==='pendiente'?'APARTADA':'AGENDADA'):'DISPONIBLE'}</span><span class="tm">${fmt(s.t)}</span></button>`}).join('')}</div></div>`}).join('')||`<div class="empty"><b>Semana sin horarios</b>Revisa la siguiente semana.</div>`;
- $('note').textContent=w.note||'';
+ $('note').textContent=w.note||'';drawWl();
 }
 $('days').addEventListener('click',e=>{const b=e.target.closest('.slot.free');if(!b)return;openSheet(+b.dataset.d,+b.dataset.s)});
 $('prev').onclick=()=>go(-7);$('next').onclick=()=>go(7);
@@ -477,7 +566,7 @@ const form={n:'',w:'',s:'',p:'Estudio',a:'',r:'',t:'',geo:''};
 function chips(el,list,val,cb){el.innerHTML=list.map(x=>`<button class="chip" aria-pressed="${x===val}" data-v="${esc(x)}">${esc(x)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('.chip');if(b)cb(b.dataset.v)}}
 function openSheet(d,s){pick={d,s};const dt=addD(parse(wkKey),d);$('shW').textContent=`${DN[d]} ${dt.getDate()} de ${MO[dt.getMonth()]} · ${fmt(week.days[d].slots[s].t)}`;
  try{form.n=localStorage.getItem('csn_name')||form.n;form.w=localStorage.getItem('csn_tel')||form.w}catch(e){}
- $('shF').classList.remove('hide');$('shOk').classList.add('hide');form.geo='';$('fGeo').classList.remove('ok');$('fGeoT').textContent='Usar mi ubicación actual';$('fGeoM').textContent='Úsalo si estás en el lugar donde quieres tu cita.';$('fN').value=form.n;$('fW').value=form.w;$('fT').value=form.t;$('shM').textContent='Tu horario queda apartado y Cristina te confirma por WhatsApp.';drawSheet();$('sheet').classList.remove('hide');pushL('sheet');setTimeout(()=>$('fN').focus(),50)}
+ $('shF').classList.remove('hide');$('shOk').classList.add('hide');drawRules();form.geo='';$('fGeo').classList.remove('ok');$('fGeoT').textContent='Usar mi ubicación actual';$('fGeoM').textContent='Úsalo si estás en el lugar donde quieres tu cita.';$('fN').value=form.n;$('fW').value=form.w;$('fT').value=form.t;$('shM').textContent='Tu horario queda apartado y Cristina te confirma por WhatsApp.';drawSheet();$('sheet').classList.remove('hide');pushL('sheet');setTimeout(()=>$('fN').focus(),50)}
 function drawSheet(){chips($('fS'),SERV,form.s,v=>{form.s=v;drawSheet()});chips($('fP'),['Estudio','A domicilio'],form.p,v=>{form.p=v;drawSheet()});$('addrBox').classList.toggle('hide',form.p!=='A domicilio');upd()}
 function msg(){const dt=addD(parse(wkKey),pick.d);return`Hola Cristina, aparté una cita en tu página:\n• ${DN[pick.d]} ${dt.getDate()} de ${MO[dt.getMonth()]}, ${fmt(week.days[pick.d].slots[pick.s].t)}\n• Servicio: ${form.s}\n• ${form.p==='A domicilio'?'A domicilio: '+(addr()||'(dirección por confirmar)'):'En estudio'}\n• Nombre: ${form.n}${form.t?'\n• Diseño: '+form.t:''}`}
 const digits=v=>v.replace(/\D/g,'');
@@ -489,7 +578,7 @@ $('fGeo').onclick=()=>{const b=$('fGeo');if(!navigator.geolocation){$('fGeoM').t
  navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude.toFixed(6),lo=p.coords.longitude.toFixed(6);form.geo=`https://maps.google.com/?q=${la},${lo}`;b.disabled=false;b.classList.add('ok');$('fGeoT').textContent='Ubicación guardada ✓';$('fGeoM').innerHTML=`<a href="${form.geo}" target="_blank" rel="noopener">Ver en el mapa</a> · Agrega calle y número si puedes.`;upd()},
   e=>{b.disabled=false;$('fGeoT').textContent='Usar mi ubicación actual';$('fGeoM').textContent=e.code===1?'No diste permiso. Actívalo en tu navegador o escribe tu dirección.':'No se pudo obtener tu ubicación. Escribe tu dirección.'},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})};
 /* botón de atrás del teléfono: cierra la ventana abierta en vez de salir de la página */
-const L=[];const HIDE={sheet:()=>$('sheet').classList.add('hide'),pn:()=>{openK=null;$('pn').classList.add('hide');document.body.style.overflow=''},lb:()=>$('lb').classList.add('hide'),pin:()=>$('pinS').classList.add('hide')};window.pushL=(...a)=>pushL(...a);window.popUI=(...a)=>popUI(...a);
+const L=[];const HIDE={sheet:()=>$('sheet').classList.add('hide'),pn:()=>{openK=null;$('pn').classList.add('hide');document.body.style.overflow=''},lb:()=>$('lb').classList.add('hide'),pin:()=>$('pinS').classList.add('hide'),mc:()=>$('mcS').classList.add('hide'),wl:()=>$('wlS').classList.add('hide')};window.pushL=(...a)=>pushL(...a);window.popUI=(...a)=>popUI(...a);
 function pushL(n){if(L.includes(n))return;L.push(n);history.pushState({d:L.length},'')}
 function popUI(n){if(L[L.length-1]===n)history.back();else{const i=L.indexOf(n);if(i>=0)L.splice(i,1);HIDE[n]()}}
 addEventListener('popstate',e=>{const d=(e.state&&e.state.d)||0;while(L.length>d)HIDE[L.pop()]()});
@@ -501,10 +590,10 @@ $('shGo').addEventListener('click',async()=>{const b=$('shGo');if(b.getAttribute
  const t=week.days[pick.d].slots[pick.s].t,dt=addD(parse(wkKey),pick.d),wa=`https://wa.me/${WA}?text=${encodeURIComponent(msg())}`;
  if(!window.sb){location.href=wa;return}
  b.disabled=true;$('shM').textContent='Apartando tu horario…';
- const{error}=await sb.rpc('pedir_cita',{p_wk:wkKey,p_d:pick.d,p_t:t,p_name:form.n,p_phone:form.w,p_service:form.s,p_place:form.p,p_address:form.p==='A domicilio'?addr():null,p_notes:form.t||null});
+ const{data,error}=await sb.rpc('pedir_cita',{p_wk:wkKey,p_d:pick.d,p_t:t,p_name:form.n,p_phone:form.w,p_service:form.s,p_place:form.p,p_address:form.p==='A domicilio'?addr():null,p_notes:form.t||null});
  b.disabled=false;
  if(error){const m=error.message||'';$('shM').textContent=/ocupado/.test(m)?'Alguien acaba de apartar este horario. Elige otro, por favor.':/limite/.test(m)?'Ya tienes 2 citas pendientes. Espera a que Cristina las confirme.':/pasado/.test(m)?'Ese horario ya pasó. Elige otro.':/telefono/.test(m)?'Revisa tu WhatsApp: deben ser 10 dígitos.':/direccion/.test(m)?'Escribe tu dirección o usa tu ubicación.':'No se pudo apartar. Revisa tu internet e intenta de nuevo.';return}
- form.t='';$('okW').textContent=`${DN[pick.d]} ${dt.getDate()} de ${MO[dt.getMonth()]} · ${fmt(t)}`;$('okWa').href=wa;calLink(dt,t);$('shF').classList.add('hide');$('shOk').classList.remove('hide')});
+ if(typeof data==='string')saveTk({tk:data,wk:wkKey,d:pick.d,t});form.t='';$('okW').textContent=`${DN[pick.d]} ${dt.getDate()} de ${MO[dt.getMonth()]} · ${fmt(t)}`;$('okWa').href=wa;calLink(dt,t);$('shF').classList.add('hide');$('shOk').classList.remove('hide')});
 $('okX').onclick=close;
 const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function calLink(dt,t){const[h,m]=t.split(':').map(Number),st=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),h,m),en=new Date(+st+2*36e5),
@@ -726,13 +815,124 @@ $('tR').addEventListener('click',async e=>{const b=e.target.closest('button,a[da
  try{if(ok||no){const{error}=await sb.rpc('resolver_cita',{p_id:ok||no,p_ok:!!ok});if(error)throw error;$('rqM').textContent=ok?'Cita confirmada ✓ Envía el mensaje en WhatsApp.':'Cita rechazada. El horario quedó libre otra vez.'}if(del){const{error}=await sb.from('requests').delete().eq('id',del);if(error)throw error}}catch(err){$('rqM').textContent='No se pudo guardar. Intenta de nuevo.'}
  await loadReqs()});
 
+/* ---------- ajustes de la página: promoción y reglas ---------- */
+let site={promo:{on:false,text:''},rules:[]};
+function drawSite(){const p=site.promo||{};$('promo').classList.toggle('hide',!(p.on&&p.text));$('promoT').textContent=p.text||'';drawRules();
+ if(admin&&!$('tA').dataset.dirty){$('prOn').checked=!!p.on;$('prT').value=p.text||'';$('ruT').value=(site.rules||[]).join('\n')}}
+function drawRules(){const r=(site.rules||[]).filter(Boolean),h=r.map(x=>`<li>${esc(x)}</li>`).join('');
+ $('rulesBox').classList.toggle('hide',!r.length);$('rules').innerHTML=h;$('shRules').classList.toggle('hide',!r.length);$('shRl').innerHTML=h}
+['prOn','prT','ruT'].forEach(i=>$(i).addEventListener('input',()=>{$('tA').dataset.dirty='1';$('siteM').textContent='Cambios sin guardar'}));
+$('siteSv').onclick=async()=>{const n={promo:{on:$('prOn').checked,text:$('prT').value.trim()},rules:$('ruT').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,10)};
+ $('siteM').textContent='Guardando…';try{await db.doc('meta/site').set(n);site=n;delete $('tA').dataset.dirty;$('siteM').textContent='Guardado ✓';drawSite()}catch(e){$('siteM').textContent='No se pudo guardar.'}};
+
+/* ---------- mis citas (se guardan en el teléfono de la clienta) ---------- */
+const TK='csn_tokens';
+const getTk=()=>{try{return JSON.parse(localStorage.getItem(TK))||[]}catch(e){return[]}};
+const setTk=l=>{try{localStorage.setItem(TK,JSON.stringify(l.slice(-20)))}catch(e){}};
+const tkDate=x=>{const dt=addD(parse(x.wk),x.d),[h,m]=x.t.split(':').map(Number);return new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),h,m)};
+function saveTk(x){setTk([...getTk().filter(y=>y.tk!==x.tk),x]);drawMisB()}
+function drawMisB(){const n=getTk().filter(x=>tkDate(x)>new Date()).length;$('misB').classList.toggle('hide',!n);$('misB').textContent=n>1?`Mis citas (${n})`:'Mi cita'}
+let mcCancel=null;
+async function openMis(){$('mcS').classList.remove('hide');pushL('mc');$('mcM').textContent='';mcCancel=null;await drawMis()}
+async function drawMis(){const l=getTk();if(!l.length||!window.sb){$('mcL').innerHTML='<p class="small">No tienes citas guardadas en este teléfono.</p>';return}
+ const{data,error}=await sb.rpc('mis_citas',{p_tokens:l.map(x=>x.tk)});if(error){$('mcL').innerHTML='<p class="small">No se pudieron cargar. Revisa tu internet.</p>';return}
+ const now=new Date(),rows=(data||[]).map(r=>({...r,when:tkDate(r)})).sort((a,b)=>a.when-b.when);
+ setTk(l.filter(x=>{const r=rows.find(y=>y.token===x.tk);return r&&r.when>new Date(now-30*864e5)}));drawMisB();
+ $('mcL').innerHTML=rows.length?rows.map(r=>{const past=r.when<now,st=past&&r.status!=='cancelada'&&r.status!=='rechazada'?'pasada':r.status,lbl={pendiente:'Esperando confirmación',confirmada:'Confirmada',cancelada:'Cancelada',rechazada:'No disponible',pasada:'Ya pasó'}[st]||st,
+  live=!past&&(r.status==='pendiente'||r.status==='confirmada'),ask=mcCancel===r.token;
+  return`<div class="mc ${esc(st)}"><b>${DN[r.d]} ${r.when.getDate()} de ${MO[r.when.getMonth()]} · ${fmt(r.t)}</b><p>${esc(r.service)} · ${esc(r.place)}</p><p><b style="display:inline">${lbl}</b></p>
+   ${live?`<div class="row">${ask?`<button class="btn main" data-cx="${esc(r.token)}" data-mv="${mcMove?1:''}">Sí, ${mcMove?'cambiar horario':'cancelar mi cita'}</button><button class="btn soft" data-no="1">No</button>`:`<button class="btn soft" data-ask="${esc(r.token)}">Cambiar horario</button><button class="btn soft" data-askc="${esc(r.token)}">Cancelar</button>`}</div>`:''}</div>`}).join(''):'<p class="small">No tienes citas guardadas en este teléfono.</p>'}
+let mcMove=false;
+$('mcL').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.ask||b.dataset.askc){mcCancel=b.dataset.ask||b.dataset.askc;mcMove=!!b.dataset.ask;$('mcM').textContent=mcMove?'Se cancela esta cita y eliges un horario nuevo.':'';drawMis();return}
+ if(b.dataset.no){mcCancel=null;$('mcM').textContent='';drawMis();return}
+ if(b.dataset.cx){b.disabled=true;const mv=!!b.dataset.mv;const{data,error}=await sb.rpc('cancelar_cita',{p_token:b.dataset.cx});mcCancel=null;
+  if(error||data!==true){$('mcM').textContent='No se pudo cancelar. Escríbele a Cristina por WhatsApp.';drawMis();return}
+  if(mv){const k=L.length;if(k)history.go(-k);$('hint').textContent='Tu cita anterior se canceló. Elige tu nuevo horario.';setTimeout(()=>$('rg').scrollIntoView({behavior:'smooth',block:'start'}),150);return}
+  $('mcM').textContent='Tu cita se canceló y el horario quedó libre. ¡Gracias por avisar!';drawMis()}});
+$('misB').onclick=openMis;$('mcX').onclick=()=>popUI('mc');$('mcS').addEventListener('click',e=>{if(e.target.id==='mcS')popUI('mc')});
+
+/* ---------- lista de espera ---------- */
+function freeLeft(){if(!week)return 0;const now=new Date(),mk=parse(wkKey);let n=0;week.days.forEach((d,i)=>{if(!d.on)return;const dt=addD(mk,i);d.slots.forEach(s=>{const[h,m]=s.t.split(':').map(Number);if(s.s==='libre'&&new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),h,m)>now)n++})});return n}
+function drawWl(){const full=week&&freeLeft()===0;$('wlB').classList.toggle('hide',!week);$('wlT').textContent=full?'Esta semana ya está llena':'¿No encuentras horario?'}
+$('wlB').onclick=()=>{$('wlW').textContent=`Semana ${rangeTxt(week||blank(),wkKey).toLowerCase()}`;try{$('wN').value=localStorage.getItem('csn_name')||'';$('wP').value=localStorage.getItem('csn_tel')||''}catch(e){}
+ $('wlF').classList.remove('hide');$('wlOk').classList.add('hide');$('wlM').textContent='';$('wlS').classList.remove('hide');pushL('wl')};
+$('wlX').onclick=$('wlX2').onclick=()=>popUI('wl');$('wlS').addEventListener('click',e=>{if(e.target.id==='wlS')popUI('wl')});
+$('wlGo').onclick=async()=>{const n=$('wN').value.trim(),p=$('wP').value.trim(),r=$('wR').value.trim();
+ if(n.length<2){$('wlM').textContent='Escribe tu nombre.';return}if(p.replace(/\D/g,'').length<10){$('wlM').textContent='Escribe tu WhatsApp a 10 dígitos.';return}
+ if(!window.sb){$('wlM').textContent='Sin conexión. Intenta de nuevo.';return}
+ $('wlGo').disabled=true;const{error}=await sb.rpc('unirse_espera',{p_wk:wkKey,p_name:n,p_phone:p,p_pref:r||null});$('wlGo').disabled=false;
+ if(error){$('wlM').textContent=/llena/.test(error.message)?'La lista de esta semana ya está llena.':'No se pudo anotar. Intenta de nuevo.';return}
+ try{localStorage.setItem('csn_name',n);localStorage.setItem('csn_tel',p)}catch(e){}$('wlF').classList.add('hide');$('wlOk').classList.remove('hide')};
+let wls=[];
+async function loadWl(){if(!window.sb||!admin)return;const{data}=await sb.from('waitlist').select('*').gte('wk',key(addD(monday(today),-7))).order('created_at');wls=data||[];drawWlA()}
+function drawWlA(){$('wlA').innerHTML=wls.length?wls.map(w=>{const mk=parse(w.wk),txt=`Hola ${w.name}, se liberó un lugar en mi agenda de la semana del ${mk.getDate()} de ${MO[mk.getMonth()]}. Entra a cs-nails.vercel.app para apartarlo antes de que se ocupe.`;
+ return`<div class="req"><div class="rq1"><b>${esc(w.name)}</b><span class="rs">Semana ${mk.getDate()} ${MO[mk.getMonth()].slice(0,3)}</span></div>${w.pref?`<p>Prefiere: ${esc(w.pref)}</p>`:''}<p>WhatsApp: ${esc(w.phone)}</p><div class="row"><a class="btn ok" href="${esc(waTo(w.phone,txt))}" target="_blank" rel="noopener">Avisar que hay lugar</a><button class="btn soft" data-wdel="${esc(w.id)}">Quitar</button></div></div>`}).join(''):'<p class="small">Nadie en lista de espera.</p>'}
+$('wlA').addEventListener('click',async e=>{const id=e.target.dataset&&e.target.dataset.wdel;if(!id)return;e.target.disabled=true;await sb.from('waitlist').delete().eq('id',id);loadWl()});
+
+/* ---------- reseñas ---------- */
+let revs=[];
+async function loadRevs(){if(!window.sb)return;const{data}=await sb.from('reviews').select('*').order('at',{ascending:false}).limit(40);revs=data||[];drawRevs()}
+function drawRevs(){$('rev').classList.toggle('hide',!revs.length);
+ $('rvs').innerHTML=revs.map(r=>`<figure class="rvc"><img src="${esc(blobSrc(r.path))}" alt="${esc(r.name?'Reseña de '+r.name:'Reseña de clienta')}" loading="lazy">${r.name||r.txt?`<figcaption>${r.txt?`“${esc(r.txt)}”`:''}${r.name?`<b>${esc(r.name)}</b>`:''}</figcaption>`:''}</figure>`).join('');
+ if(admin)$('rvA').innerHTML=revs.map(r=>`<div class="ag"><img src="${esc(blobSrc(r.path))}" alt="" loading="lazy"><div><p>${esc(r.name||'Sin nombre')}</p><button data-rdel="${esc(r.id)}">Borrar</button></div></div>`).join('')}
+const rvGo=d=>{const c=$('rvs');c.scrollBy({left:d*(c.firstElementChild?c.firstElementChild.offsetWidth+12:300),behavior:'smooth'})};
+$('rvP').onclick=()=>rvGo(-1);$('rvN').onclick=()=>rvGo(1);
+$('rvF').addEventListener('change',()=>{const n=$('rvF').files.length;$('rvFN').textContent=n?`${n} foto${n>1?'s':''} lista${n>1?'s':''}`:'Toca para elegir una o varias fotos'});
+$('rvB').onclick=async()=>{const fs=[...$('rvF').files];if(!fs.length){$('rvM').textContent='Primero elige las fotos.';return}if(!assets){$('rvM').textContent='No disponible.';return}
+ $('rvB').disabled=true;let ok=0;for(let i=0;i<fs.length;i++){$('rvM').textContent=`Subiendo ${i+1} de ${fs.length}…`;try{const a=await assets.upload(fs[i]);const{error}=await sb.from('reviews').insert({id:'r'+Date.now().toString(36)+i,path:a.id,name:$('rvNm').value.trim()||null,txt:$('rvTx').value.trim()||null,at:Date.now()});if(error)throw error;ok++}catch(e){}}
+ $('rvB').disabled=false;$('rvF').value='';$('rvNm').value='';$('rvTx').value='';$('rvFN').textContent='Toca para elegir una o varias fotos';$('rvM').textContent=`${ok} reseña${ok===1?'':'s'} agregada${ok===1?'':'s'} ✓`;loadRevs()};
+$('rvA').addEventListener('click',async e=>{const id=e.target.dataset&&e.target.dataset.rdel;if(!id)return;const r=revs.find(x=>x.id===id);e.target.disabled=true;await sb.from('reviews').delete().eq('id',id);if(r&&assets)assets.delete(r.path).catch(()=>{});loadRevs()});
+
+/* ---------- avisos al teléfono de Cristina ---------- */
+const VAPID='BBKhQyrtooOcN0VOowa9P6nUEysOHBOOhyQsgmRa9stuU2UMtdyuS9hWsIQJwSeX1xuVKttfIGQR89E0Y5dxL7Y';
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+async function pushState(){const c=$('pushC');if(!('serviceWorker' in navigator)||!('PushManager' in window)){
+  $('pushM').textContent=IOS&&!standalone()?'En iPhone primero instala la app: en Safari toca Compartir → Agregar a pantalla de inicio, y ábrela desde el ícono.':'Este navegador no permite avisos. Prueba con Chrome o con la app instalada.';$('pushB').classList.add('hide');return}
+ try{const r=await navigator.serviceWorker.ready,sub=await r.pushManager.getSubscription();if(sub&&Notification.permission==='granted'){c.classList.add('on');$('pushM').textContent='Avisos activados en este teléfono ✓';$('pushB').textContent='Desactivar';$('pushB').dataset.on='1'}
+  else{c.classList.remove('on');$('pushB').textContent='Activar avisos';delete $('pushB').dataset.on}}catch(e){}}
+$('pushB').onclick=async()=>{const b=$('pushB');b.disabled=true;try{const r=await navigator.serviceWorker.ready;
+ if(b.dataset.on){const sub=await r.pushManager.getSubscription();if(sub){await sb.from('push_subs').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}$('pushM').textContent='Avisos desactivados.'}
+ else{const p=await Notification.requestPermission();if(p!=='granted'){$('pushM').textContent='No diste permiso. Actívalo en los ajustes del navegador para esta página.';return}
+  const sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});const{error}=await sb.from('push_subs').upsert({endpoint:sub.endpoint,sub:sub.toJSON()});if(error)throw error}
+ await pushState()}catch(e){$('pushM').textContent='No se pudieron activar. Intenta de nuevo.'}finally{b.disabled=false}};
+
+/* ---------- código QR ---------- */
+let qrLib=null;const loadQr=()=>qrLib||(qrLib=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='/lib/qrcode.js';sc.onload=()=>ok(window.qrcode);sc.onerror=no;document.head.appendChild(sc)}));
+$('qrB').onclick=async()=>{const q=await loadQr(),qr=q(0,'H');qr.addData('https://cs-nails.vercel.app');qr.make();
+ try{await Promise.all([`400 120px 'Monsieur La Doulaise'`,`400 40px 'Titan One'`,`700 30px Nunito`].map(f=>document.fonts.load(f)))}catch(e){}
+ const W=1200,H=1500,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fbf6ea';x.fillRect(0,0,W,H);
+ x.fillStyle='#8e0b26';x.fillRect(0,0,W,24);x.fillRect(0,H-24,W,24);
+ if(logoImg.naturalWidth){const lw=420,lh=lw*logoImg.naturalHeight/logoImg.naturalWidth;x.drawImage(logoImg,W/2-lw/2,70,lw,lh)}
+ const n=qr.getModuleCount(),sz=760,cell=sz/n,ox=(W-sz)/2,oy=330;x.fillStyle='#fff';x.beginPath();x.roundRect?x.roundRect(ox-40,oy-40,sz+80,sz+80,40):x.rect(ox-40,oy-40,sz+80,sz+80);x.fill();
+ x.fillStyle='#8e0b26';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(qr.isDark(r,k))x.fillRect(ox+k*cell,oy+r*cell,Math.ceil(cell),Math.ceil(cell));
+ x.textAlign='center';x.fillStyle='#e8357a';x.font=`400 120px 'Monsieur La Doulaise'`;x.fillText('Aparta tu cita',W/2,1270);
+ x.fillStyle='#4f6b3a';x.font=`700 40px Nunito`;x.fillText('cs-nails.vercel.app',W/2,1350);x.fillStyle='#8b7a6a';x.font=`700 30px Nunito`;x.fillText('WhatsApp 826 101 0349 · @cristinasilva.nails',W/2,1410);
+ const u=c.toDataURL('image/png');$('qrI').src=u;$('qrD').href=u;$('qrD').classList.remove('hide')};
+
+/* ---------- resumen del mes ---------- */
+let smM=new Date(today.getFullYear(),today.getMonth(),1);
+async function drawSm(){if(!window.sb||!admin)return;const a=smM,b=new Date(a.getFullYear(),a.getMonth()+1,1);$('smT').textContent=`${MO[a.getMonth()][0].toUpperCase()+MO[a.getMonth()].slice(1)} ${a.getFullYear()}`;
+ const{data,error}=await sb.from('requests').select('wk,d,t,service,place,phone,status').gte('wk',key(addD(a,-7))).lt('wk',key(b));if(error){$('smK').innerHTML='<p class="small">No se pudo cargar.</p>';return}
+ const all=(data||[]).filter(r=>{const w=rqWhen(r);return w>=a&&w<b}),ok=all.filter(r=>r.status==='confirmada'),cnt=st=>all.filter(r=>r.status===st).length;
+ $('smK').innerHTML=[[ok.length,'Citas confirmadas'],[new Set(ok.map(r=>r.phone)).size,'Clientas distintas'],[cnt('pendiente'),'Por confirmar'],[cnt('cancelada')+cnt('rechazada'),'Canceladas o rechazadas']].map(([n,l])=>`<div class="kpi"><b>${n}</b><span>${l}</span></div>`).join('');
+ const bars=(el,pairs)=>{const mx=Math.max(1,...pairs.map(p=>p[1]));$(el).innerHTML=pairs.some(p=>p[1])?pairs.map(([l,v])=>`<div class="stb"><span>${esc(l)}</span><i style="width:${Math.max(v?4:0,v/mx*100)}%"></i><em>${v}</em></div>`).join(''):'<p class="small">Sin citas confirmadas este mes.</p>'};
+ bars('smS',SERV.map(x=>[x,ok.filter(r=>r.service===x).length]).sort((p,q)=>q[1]-p[1]));
+ bars('smD',DN.map((x,i)=>[x,ok.filter(r=>r.d===i).length]));
+ bars('smL',[['Estudio',ok.filter(r=>r.place==='Estudio').length],['A domicilio',ok.filter(r=>r.place==='A domicilio').length]])}
+$('smP').onclick=()=>{smM=new Date(smM.getFullYear(),smM.getMonth()-1,1);drawSm()};$('smN').onclick=()=>{smM=new Date(smM.getFullYear(),smM.getMonth()+1,1);drawSm()};
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.t==='tM')drawSm();if(b&&b.dataset.t==='tR')loadWl()});
+
 /* ---------- boot ---------- */
 render();
 (async()=>{try{db=await claude.use('db')}catch(e){db=null}
  try{const u=await claude.use('user');admin=!!(u&&((await u.isOwner())||(await u.canEdit())))}catch(e){admin=false}
- if(admin){$('admin').classList.remove('hide');drawTh();loadReqs();if(window.sb){sb.channel('citas').on('postgres_changes',{event:'*',schema:'public',table:'requests'},loadReqs).subscribe();setInterval(()=>{if(!document.hidden)loadReqs()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadReqs()})}try{dl=await claude.use('downloads')}catch(e){dl=null}
+ if(admin){$('admin').classList.remove('hide');drawTh();loadReqs();loadWl();pushState();if(window.sb)sb.channel('espera').on('postgres_changes',{event:'*',schema:'public',table:'waitlist'},loadWl).subscribe();if(window.sb){sb.channel('citas').on('postgres_changes',{event:'*',schema:'public',table:'requests'},loadReqs).subscribe();setInterval(()=>{if(!document.hidden)loadReqs()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadReqs()})}try{dl=await claude.use('downloads')}catch(e){dl=null}
   try{assets=await claude.use('assets')}catch(e){assets=null}drawCat()}
  if(db){db.collection('catalog').onSnapshot(s=>{ups=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at-a.at);drawCat()},()=>{});db.doc('meta/catalog').onSnapshot(s=>{const m=s.exists?s.data():{};hidden=[...(m.hide||[])];catMap={...(m.cat||{})};drawCat()},()=>{})}
+ if(db)db.doc('meta/site').onSnapshot(sn=>{if(sn.exists){site=JSON.parse(JSON.stringify(sn.data()));drawSite()}},()=>{});
+ loadRevs();if(window.sb)sb.channel('resenas').on('postgres_changes',{event:'*',schema:'public',table:'reviews'},loadRevs).subscribe();drawMisB();
  listen()})();
 }
 </script>
@@ -778,7 +978,7 @@ $('pinF').onclick=async()=>{const em=$('pinE').value.trim();if(!/@/.test(em)){$(
 ['pinE','pinA','pinB'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$('pinOk').click()}));
 if(sb)sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')open('change')});
 let taps=0,tt;document.querySelector('.logo').addEventListener('click',()=>{if(window.ADMIN)return;taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,2500);if(taps>=5){taps=0;open('enter')}});
-const viaHash=async()=>{const h=location.hash;if(h==='#panel'){history.replaceState(null,'',location.pathname);const go=()=>{if(!$('admin').classList.contains('hide'))$('admin').scrollIntoView();else setTimeout(go,150)};setTimeout(go,150);return}
+const viaHash=async()=>{const h=location.hash;if(h==='#panel'||h==='#citas'){history.replaceState(null,'',location.pathname);let n=0;const go=()=>{if(!$('admin').classList.contains('hide')){if(h==='#citas')$('segR').click();$('admin').scrollIntoView()}else if(n++<40)setTimeout(go,150)};setTimeout(go,150);return}
  if(h==='#cristina'){history.replaceState(null,'',location.pathname);if(await window.adminReady)$('admin').scrollIntoView();else open('enter')}};
 addEventListener('hashchange',viaHash);setTimeout(viaHash,300);
 $('pinCh').onclick=()=>open('change');
