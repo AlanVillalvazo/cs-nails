@@ -334,7 +334,7 @@ function rangeTxt(wk,mk){const on=wk.days.map((d,i)=>d.on?i:-1).filter(i=>i>=0);
 const today=new Date();
 let base=monday(today);if(today.getDay()===0)base=addD(base,7);
 const firstWeek=key(today.getDay()===6?addD(base,7):base);
-let wkKey=firstWeek,week=null,draft=null,dirty=false,db=null,admin=false,unsub=null,pick=null,theme='navidad';
+let wkKey=firstWeek,week=null,draft=null,dirty=false,db=null,admin=false,unsub=null,pick=null,theme=new Date().getMonth()===11&&new Date().getDate()>=26||new Date().getMonth()===0&&new Date().getDate()<=7?'anio':'navidad';
 
 /* ---------- client view ---------- */
 function render(){
@@ -408,7 +408,8 @@ $('aPrev').onclick=()=>{openD.clear();go(-7)};$('aNext').onclick=()=>{openD.clea
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...$('seg').children].forEach(x=>{x.setAttribute('aria-selected',x===b);$(x.dataset.t).classList.toggle('hide',x!==b)})});
 
 /* ---------- story image ---------- */
-const THEMES={navidad:'Navidad',flores:'Flores',sencillo:'Sencillo'};
+const THEMES={navidad:'Navidad',anio:'Año Nuevo',flores:'Flores',sencillo:'Sencillo'};
+function burst(c,x,y,r,col){c.save();c.translate(x,y);c.strokeStyle=col;c.fillStyle=col;c.lineCap='round';for(let i=0;i<20;i++){const a=i*Math.PI/10,q=i%2?.8:1;c.lineWidth=i%2?2:3.5;c.beginPath();c.moveTo(Math.cos(a)*r*.22,Math.sin(a)*r*.22);c.lineTo(Math.cos(a)*r*q,Math.sin(a)*r*q);c.stroke();c.beginPath();c.arc(Math.cos(a)*r*q*1.1,Math.sin(a)*r*q*1.1,i%2?2.5:4,0,7);c.fill()}c.restore()}
 function drawTh(){chips($('th'),Object.values(THEMES),THEMES[theme],v=>{theme=Object.keys(THEMES).find(k=>THEMES[k]===v);drawTh()})}
 const logoImg=new Image();logoImg.src=LOGO;
 function star(c,x,y,r,col){c.save();c.translate(x,y);c.fillStyle=col;c.beginPath();c.moveTo(0,-r);c.quadraticCurveTo(r*.12,-r*.12,r,0);c.quadraticCurveTo(r*.12,r*.12,0,r);c.quadraticCurveTo(-r*.12,r*.12,-r,0);c.quadraticCurveTo(-r*.12,-r*.12,0,-r);c.fill();c.restore()}
@@ -425,6 +426,8 @@ async function makeStory(){const w=dirty?draft:(week||draft);if(!w){$('gm').text
  const WINE='#8e0b26',PINK='#f2a7bc',CREAM='#fdf8d8',GREEN='#4f6b3a',PAPER='#f2efe8';
  c.fillStyle=WINE;c.fillRect(0,0,W,H);c.textBaseline='alphabetic';
  if(theme==='navidad'){[[870,170,44,'#c9a94a'],[975,290,36,'#f2a7bc'],[1030,130,30,'#fbf3da']].forEach(b=>ball(c,...b));[[700,90,22],[40,1560,26],[1040,1800,22],[150,1860,30],[1000,560,18]].forEach(s=>snow(c,...s,'#fbf3da99'))}
+ if(theme==='anio'){burst(c,900,150,105,'#e9c46a');burst(c,1010,330,62,'#f2a7bc');burst(c,770,70,48,'#fdf8d8');
+  const R=rng(2027),cols=['#e9c46a','#f2a7bc','#fdf8d8','#e9c46a'];for(let k=0;k<120;k++){const x=R()*W,y=R()*H;if(x>100&&x<992&&y>466&&y<1756)continue;if(y<430&&x<840)continue;c.save();c.translate(x,y);c.rotate(R()*6.3);c.fillStyle=cols[k%4];c.globalAlpha=.6+R()*.4;k%3?c.fillRect(-7,-3,14,6):(c.beginPath(),c.arc(0,0,4,0,7),c.fill());c.restore()}}
  if(theme==='flores'){flower(c,950,230,110,'#e8357a','#fbf3da');flower(c,1010,1800,80,'#f2a7bc','#8e0b26');flower(c,70,1820,90,'#e8357a','#fbf3da')}
  if(theme!=='navidad')star(c,1010,560,26,CREAM);star(c,56,1260,30,PINK);
  c.fillStyle=CREAM;c.textAlign='left';fit(c,'SEMANAL',`400 Spx ${SN}`,805,190);c.fillText('SEMANAL',22,410);
@@ -445,7 +448,8 @@ async function makeStory(){const w=dirty?draft:(week||draft);if(!w){$('gm').text
  if(!on.length){c.textAlign='center';c.fillStyle='#8a0a1f';c.font=`italic 300 60px ${CN}`;c.fillText('Semana sin horarios',W/2,1100)}
  c.textAlign='center';c.fillStyle=GREEN;c.font=`italic 600 30px ${AN}`;if(w.note)c.fillText(w.note,546,1598);
  if(logoImg.naturalWidth){const lw=130,lh=lw*logoImg.naturalHeight/logoImg.naturalWidth;c.drawImage(logoImg,546-lw/2,1638,lw,lh)}
- c.fillStyle=CREAM;c.font="700 26px Nunito";c.fillText('WhatsApp 826 101 0349 · @cristinasilva.nails',W/2,H-40);
+ if(theme==='anio'){const mk=parse(wkKey),yr=mk.getMonth()===11?mk.getFullYear()+1:mk.getFullYear();c.textAlign='center';c.fillStyle='#e9c46a';c.font=`400 128px ${SC}`;c.fillText(`Feliz ${yr}`,W/2,1846)}
+ c.fillStyle=CREAM;c.font="700 26px Nunito";c.textAlign='center';c.fillText('WhatsApp 826 101 0349 · @cristinasilva.nails',W/2,H-40);
  const url=cv.toDataURL('image/png');$('pv').src=url;$('gm').textContent='Lista. '+(dl?'Descárgala o':'')+' mantén presionada la imagen para guardarla.';
  storyBlob=await new Promise(r=>cv.toBlob(r,'image/png'));if(dl)$('dl').classList.remove('hide')}
 let storyBlob=null,dl=null;
