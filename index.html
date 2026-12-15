@@ -553,7 +553,7 @@ input,select,textarea{width:100%;border:2px solid #e5d6cc;border-radius:12px;pad
   <div id="tM" class="hide">
    <div class="wkn"><button class="nav" id="smP" aria-label="Mes anterior">‹</button><b id="smT"></b><button class="nav" id="smN" aria-label="Mes siguiente">›</button></div>
    <div class="kpis" id="smK"></div>
-   <div class="row"><button class="btn main" id="smCsv" style="flex:none">Descargar reporte (Excel)</button><button class="btn soft" id="smCp" style="flex:none">Copiar resumen</button></div>
+   <div class="row"><button class="btn main" id="smPdf" style="flex:none">Descargar reporte (PDF)</button><button class="btn soft" id="smCp" style="flex:none">Copiar resumen</button></div>
    <p class="msg" id="smM"></p>
    <div class="rh">Ingresos por servicio</div><div id="smS"></div>
    <div class="rh">Cobrado por forma de pago</div><div id="smF"></div>
@@ -1076,10 +1076,54 @@ async function drawSm(){if(!window.sb||!admin)return;const a=smM,b=new Date(a.ge
  bars('smF',['Efectivo','Transferencia','Tarjeta'].map(x=>[x,pays.filter(p=>p.method===x).reduce((s,p)=>s+Number(p.amount),0)]),money,'Sin pagos registrados este mes.');
  bars('smD',DN.map((x,i)=>[x,ok.filter(r=>r.d===i).length]));
  bars('smL',[['Estudio',ok.filter(r=>r.place==='Estudio').length],['A domicilio',ok.filter(r=>r.place==='A domicilio').length]]);
+ drawSm.d={mesT:mes[0].toUpperCase()+mes.slice(1),year:a.getFullYear(),rows:smRows,ventas,cobrado,deudaMes,pagadoMes:ok.reduce((s,r)=>s+Number(r.amount||0),0),
+  kpis:[{v:ok.length,l:'Citas realizadas'},{v:money(cobrado),l:'Cobrado en el mes'},{v:money(ventas),l:'Ventas del mes'},{v:ok.length?money(ventas/ok.length):'$0',l:'Promedio por cita'},{v:money(deudaTotal),l:'Te deben en total',hot:deudaTotal>0},{v:new Set(ok.map(r=>r.phone)).size,l:'Clientas distintas'},{v:cnt('no_asistio'),l:'No llegaron'},{v:cnt('cancelada')+cnt('rechazada'),l:'Canceladas o rechazadas'}],
+  servicios:SERV.map(x=>[x,sum(r=>r.service===x),ok.filter(r=>r.service===x).length]).sort((p,q)=>q[1]-p[1]),metodos:['Efectivo','Transferencia','Tarjeta'].map(x=>[x,pays.filter(p=>p.method===x).reduce((s,p)=>s+Number(p.amount),0)])};
  drawSm.txt=`CS Nails · Reporte de ${mes} ${a.getFullYear()}\nCitas realizadas: ${ok.length}\nCobrado este mes: ${money(cobrado)}\nVentas del mes: ${money(ventas)}\nPendiente de cobro de este mes: ${money(deudaMes)}\nTe deben en total: ${money(deudaTotal)}\nPromedio por cita: ${ok.length?money(ventas/ok.length):'$0'}\nClientas distintas: ${new Set(ok.map(r=>r.phone)).size}\nNo llegaron: ${cnt('no_asistio')}\nCanceladas o rechazadas: ${cnt('cancelada')+cnt('rechazada')}\n`+SERV.map(x=>`${x}: ${ok.filter(r=>r.service===x).length} · ${money(sum(r=>r.service===x))}`).join('\n')}
-$('smCsv').onclick=()=>{const L={pendiente:'Pendiente',confirmada:'Confirmada',rechazada:'Rechazada',cancelada:'Cancelada',realizada:'Realizada',no_asistio:'No llegó'},q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
- const rows=[['Fecha','Hora','Clienta','WhatsApp','Servicio','Lugar','Estado','Costo','Pagado','Debe','Forma de pago'],...smRows.map(r=>{const w=rqWhen(r),re=r.status==='realizada';return[`${w.getDate()}/${w.getMonth()+1}/${w.getFullYear()}`,fmt(r.t),r.name,r.phone,r.service,r.place,L[r.status]||r.status,re?Number(r.price!=null?r.price:r.amount||0):'',re?Number(r.amount||0):'',re?debeDe(r):'',r.pay_method||'']})];
- const csv='﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n'),el=document.createElement('a');el.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));el.download=`Reporte-CS-Nails-${smM.getFullYear()}-${pad(smM.getMonth()+1)}.csv`;document.body.appendChild(el);el.click();el.remove();$('smM').textContent='Reporte descargado ✓'};
+let pdfLib=null;const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+const loadPdf=()=>pdfLib||(pdfLib=loadScript('/lib/jspdf.umd.min.js').then(()=>loadScript('/lib/jspdf.autotable.min.js')).then(()=>window.jspdf.jsPDF));
+async function logoPng(){if(!logoImg.naturalWidth)await new Promise(r=>{logoImg.onload=r;logoImg.onerror=r});const c=document.createElement('canvas'),w=420,h=Math.round(w*logoImg.naturalHeight/logoImg.naturalWidth);c.width=w;c.height=h;c.getContext('2d').drawImage(logoImg,0,0,w,h);return{u:c.toDataURL('image/png'),r:h/w}}
+$('smPdf').onclick=async()=>{const D=drawSm.d;if(!D){$('smM').textContent='Espera a que cargue el reporte.';return}$('smM').textContent='Preparando PDF…';
+ try{const JsPDF=await loadPdf(),doc=new JsPDF({unit:'pt',format:'letter'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=40;
+ const WINE=[142,11,38],PINK=[232,53,122],CREAM=[251,246,234],GREEN=[79,107,58],INK=[58,26,32],GRAY=[122,106,92];
+ // Encabezado
+ doc.setFillColor(...WINE);doc.rect(0,0,W,96,'F');doc.setFillColor(...CREAM);doc.circle(M+34,48,34,'F');
+ const L=await logoPng();doc.addImage(L.u,'PNG',M+6,48-28*L.r,56,56*L.r);
+ doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(20);doc.text('Reporte mensual',M+84,42);
+ doc.setFontSize(13);doc.setFont('helvetica','normal');doc.text(`${D.mesT} ${D.year}`,M+84,62);
+ doc.setFontSize(9);doc.setTextColor(242,167,188);doc.text('CS Nails · Cristina Silva · Jáuregui, Allende, N.L',M+84,80);
+ const hoy=new Date();doc.setTextColor(255,255,255);doc.text(`Generado el ${hoy.getDate()} de ${MO[hoy.getMonth()]} de ${hoy.getFullYear()}`,W-M,80,{align:'right'});
+ // Tarjetas de resumen
+ let y=122;const K=D.kpis,cw=(W-2*M-3*10)/4,ch=58;
+ K.forEach((k,i)=>{const x=M+(i%4)*(cw+10),yy=y+Math.floor(i/4)*(ch+10);doc.setFillColor(...(i===1?WINE:CREAM));doc.roundedRect(x,yy,cw,ch,8,8,'F');
+  doc.setTextColor(...(i===1?[255,255,255]:k.hot?PINK:WINE));doc.setFont('helvetica','bold');doc.setFontSize(17);doc.text(String(k.v),x+12,yy+26);
+  doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...(i===1?[242,167,188]:GRAY));doc.text(k.l,x+12,yy+44)});
+ y+=2*(ch+10)+14;
+ const head={fillColor:WINE,textColor:255,fontStyle:'bold',fontSize:9},body={fontSize:9,textColor:INK,cellPadding:5},alt={fillColor:[253,244,246]};
+ const sec=t=>{doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(...GREEN);doc.text(t,M,y);y+=8};
+ // Servicios y formas de pago lado a lado
+ sec('Ventas por servicio');const half=(W-2*M-16)/2;
+ doc.autoTable({startY:y,margin:{left:M},tableWidth:half,head:[['Servicio','Citas','Ventas']],body:D.servicios.map(s=>[s[0],s[2],money(s[1])]),headStyles:head,bodyStyles:body,alternateRowStyles:alt,columnStyles:{1:{halign:'center'},2:{halign:'right'}},theme:'plain'});
+ const y1=doc.lastAutoTable.finalY;
+ doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(...GREEN);doc.text('Cobrado por forma de pago',M+half+16,y-8);
+ doc.autoTable({startY:y,margin:{left:M+half+16},tableWidth:half,head:[['Forma de pago','Cobrado']],body:D.metodos.map(m=>[m[0],money(m[1])]).concat([['Total cobrado',money(D.cobrado)]]),headStyles:head,bodyStyles:body,alternateRowStyles:alt,columnStyles:{1:{halign:'right'}},theme:'plain',
+  didParseCell:c=>{if(c.section==='body'&&c.row.index===D.metodos.length){c.cell.styles.fontStyle='bold';c.cell.styles.textColor=WINE}}});
+ y=Math.max(y1,doc.lastAutoTable.finalY)+24;
+ // Detalle
+ sec('Detalle de citas del mes');
+ const L2={pendiente:'Pendiente',confirmada:'Confirmada',rechazada:'Rechazada',cancelada:'Cancelada',realizada:'Realizada',no_asistio:'No llegó'};
+ const rows=D.rows.map(r=>{const w=rqWhen(r),re=r.status==='realizada',pr=re?Number(r.price!=null?r.price:r.amount||0):null,pa=re?Number(r.amount||0):null,de=re?debeDe(r):null;
+  return[`${pad(w.getDate())}/${pad(w.getMonth()+1)}`,fmt(r.t),r.name,r.service,r.place==='A domicilio'?'Domicilio':'Estudio',L2[r.status]||r.status,pr!=null?money(pr):'',pa!=null?money(pa):'',de?money(de):'',r.pay_method||'']});
+ doc.autoTable({startY:y,margin:{left:M,right:M},head:[['Fecha','Hora','Clienta','Servicio','Lugar','Estado','Costo','Pagado','Debe','Pago']],body:rows.length?rows:[['','','Sin citas este mes','','','','','','','']],
+  foot:[['','','','','','Totales',money(D.ventas),money(D.pagadoMes),money(D.deudaMes),'']],headStyles:head,footStyles:{fillColor:CREAM,textColor:WINE,fontStyle:'bold',fontSize:9},bodyStyles:{...body,fontSize:8.5,cellPadding:4},alternateRowStyles:alt,theme:'plain',
+  columnStyles:{6:{halign:'right'},7:{halign:'right'},8:{halign:'right',textColor:PINK,fontStyle:'bold'}},
+  didParseCell:c=>{if(c.section==='body'&&c.column.index===5){const v=c.cell.raw;c.cell.styles.textColor=v==='Realizada'?GREEN:v==='No llegó'||v==='Cancelada'||v==='Rechazada'?GRAY:WINE}}});
+ // Pie de página
+ const n=doc.internal.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setDrawColor(242,167,188);doc.line(M,H-34,W-M,H-34);doc.setFontSize(8);doc.setTextColor(...GRAY);doc.setFont('helvetica','normal');
+  doc.text('cs-nails.vercel.app · WhatsApp 826 101 0349 · @cristinasilva.nails',M,H-20);doc.text(`Página ${i} de ${n}`,W-M,H-20,{align:'right'})}
+ const blob=doc.output('blob'),fn=`Reporte CS Nails ${D.mesT} ${D.year}.pdf`,el=document.createElement('a');el.href=URL.createObjectURL(blob);el.download=fn;document.body.appendChild(el);el.click();el.remove();
+ if(navigator.canShare&&navigator.canShare({files:[new File([blob],fn,{type:'application/pdf'})]}))drawSm.file=new File([blob],fn,{type:'application/pdf'});
+ $('smM').textContent='PDF descargado ✓ Búscalo en tus Descargas.'}catch(e){console.error(e);$('smM').textContent='No se pudo crear el PDF. Intenta de nuevo.'}};
 $('smCp').onclick=async()=>{try{await navigator.clipboard.writeText(drawSm.txt||'');$('smM').textContent='Resumen copiado ✓ Pégalo en WhatsApp o en tus notas.'}catch(e){$('smM').textContent='No se pudo copiar.'}};
 $('smP').onclick=()=>{smM=new Date(smM.getFullYear(),smM.getMonth()-1,1);drawSm()};$('smN').onclick=()=>{smM=new Date(smM.getFullYear(),smM.getMonth()+1,1);drawSm()};
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.t==='tM')drawSm();if(b&&b.dataset.t==='tR')loadWl()});
