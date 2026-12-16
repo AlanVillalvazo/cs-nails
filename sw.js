@@ -1,5 +1,5 @@
 // Guarda la página en el teléfono para que abra aunque no haya señal.
-const CACHE = "csnails-v13";
+const CACHE = "csnails-v14";
 const CORE = ["/", "/index.html", "/manifest.webmanifest", "/lib/supabase.js", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png",
   "/cat/1.jpg", "/cat/2.jpg", "/cat/3.jpg", "/cat/4.jpg", "/cat/5.jpg", "/cat/6.jpg"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });

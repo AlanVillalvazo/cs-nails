@@ -290,6 +290,15 @@ button,a,.logo,.slot,.cc,.ph,.chip{touch-action:manipulation}
   <button class="btn soft" id="mcX" style="width:100%;margin-top:12px">Cerrar</button>
  </div>
 </div>
+<div class="sheet hide" id="rpS" role="dialog" aria-modal="true" aria-labelledby="rpT">
+ <div class="card">
+  <h3 id="rpT">Reporte</h3>
+  <p class="small" style="margin-top:0">Así se verá tu reporte. Si te gusta, descárgalo.</p>
+  <div id="rpPg"></div>
+  <p class="msg" id="rpM"></p>
+  <div class="row rpb"><button class="btn soft" id="rpX">Cerrar</button><button class="btn soft hide" id="rpSh">Compartir</button><button class="btn main" id="rpDl">Descargar PDF</button></div>
+ </div>
+</div>
 <div class="sheet hide" id="kS" role="dialog" aria-modal="true" aria-labelledby="kN">
  <div class="card">
   <h3 id="kN"></h3>
@@ -473,6 +482,7 @@ input,select,textarea{width:100%;border:2px solid #e5d6cc;border-radius:12px;pad
 [data-xadd]{border:2px dashed var(--pink)!important;border-radius:99px;padding:8px 16px!important;color:var(--wine)!important;font-weight:800;min-height:42px;background:#fff!important}
 .xp{border-top:1px dashed #e8c9d2;padding-top:8px;display:grid;gap:8px}.xh{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .myref{background:var(--cream);color:var(--wine);border-radius:22px;padding:18px;margin:22px 0 6px;text-align:center;border:2px dashed var(--pink)}.myref .mi{font-size:34px;display:block}.myref b{display:block;font-size:19px;margin:4px 0}.myref p{margin:0 0 12px;color:#5a4a44;font-size:15px}.myref .btn{display:inline-flex}
+.rpc{width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 4px 18px rgba(60,0,10,.18);margin:0 0 14px;background:#fff}.rpb{position:sticky;bottom:-1px;background:inherit;padding:10px 0 4px}
 .rh{font:italic 600 26px 'Cormorant Garamond',serif;color:var(--green);margin:18px 0 8px}
 .seg button[aria-selected=true]{background:var(--wine);color:var(--cream)}
 .wkn{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
@@ -634,7 +644,7 @@ input,select,textarea{width:100%;border:2px solid #e5d6cc;border-radius:12px;pad
   <div id="tM" class="hide">
    <div class="wkn"><button class="nav" id="smP" aria-label="Mes anterior">‹</button><b id="smT"></b><button class="nav" id="smN" aria-label="Mes siguiente">›</button></div>
    <div class="kpis" id="smK"></div>
-   <div class="row"><button class="btn main" id="smPdf" style="flex:none">Descargar reporte (PDF)</button><button class="btn soft" id="smCp" style="flex:none">Copiar resumen</button></div>
+   <div class="row"><button class="btn main" id="smPdf" style="flex:none">Ver reporte (PDF)</button><button class="btn soft" id="smCp" style="flex:none">Copiar resumen</button></div>
    <p class="msg" id="smM"></p>
    <div class="rh">Ingresos por servicio</div><div id="smS"></div>
    <div class="rh">Cobrado por forma de pago</div><div id="smF"></div>
@@ -1314,7 +1324,7 @@ async function drawSm(){if(!window.sb||!admin)return;const a=smM,b=new Date(a.ge
 let pdfLib=null;const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
 const loadPdf=()=>pdfLib||(pdfLib=loadScript('/lib/jspdf.umd.min.js').then(()=>loadScript('/lib/jspdf.autotable.min.js')).then(()=>window.jspdf.jsPDF));
 async function logoPng(){if(!logoImg.naturalWidth)await new Promise(r=>{logoImg.onload=r;logoImg.onerror=r});const c=document.createElement('canvas'),w=420,h=Math.round(w*logoImg.naturalHeight/logoImg.naturalWidth);c.width=w;c.height=h;c.getContext('2d').drawImage(logoImg,0,0,w,h);return{u:c.toDataURL('image/png'),r:h/w}}
-$('smPdf').onclick=async()=>{const D=drawSm.d;if(!D){$('smM').textContent='Espera a que cargue el reporte.';return}$('smM').textContent='Preparando PDF…';
+async function buildPdf(){const D=drawSm.d;if(!D){$('smM').textContent='Espera a que cargue el reporte.';return null}$('smM').textContent='Preparando el reporte…';
  try{const JsPDF=await loadPdf(),doc=new JsPDF({unit:'pt',format:'letter'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=40;
  const WINE=[142,11,38],PINK=[232,53,122],CREAM=[251,246,234],GREEN=[79,107,58],INK=[58,26,32],GRAY=[122,106,92];
  // Encabezado
@@ -1353,9 +1363,18 @@ $('smPdf').onclick=async()=>{const D=drawSm.d;if(!D){$('smM').textContent='Esper
  // Pie de página
  const n=doc.internal.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setDrawColor(242,167,188);doc.line(M,H-34,W-M,H-34);doc.setFontSize(8);doc.setTextColor(...GRAY);doc.setFont('helvetica','normal');
   doc.text('cs-nails.vercel.app · WhatsApp 826 101 0349 · @cristinasilva.nails',M,H-20);doc.text(`Página ${i} de ${n}`,W-M,H-20,{align:'right'})}
- const blob=doc.output('blob'),fn=`Reporte CS Nails ${D.mesT} ${D.year}.pdf`,el=document.createElement('a');el.href=URL.createObjectURL(blob);el.download=fn;document.body.appendChild(el);el.click();el.remove();
- if(navigator.canShare&&navigator.canShare({files:[new File([blob],fn,{type:'application/pdf'})]}))drawSm.file=new File([blob],fn,{type:'application/pdf'});
- $('smM').textContent='PDF descargado ✓ Búscalo en tus Descargas.'}catch(e){console.error(e);$('smM').textContent='No se pudo crear el PDF. Intenta de nuevo.'}};
+ const blob=doc.output('blob'),fn=`Reporte CS Nails ${D.mesT} ${D.year}.pdf`;$('smM').textContent='';return{blob,fn}}catch(e){console.error(e);$('smM').textContent='No se pudo crear el reporte. Intenta de nuevo.';return null}}
+let pdfCur=null,pdfjsP=null;
+const loadPdfjs=()=>pdfjsP||(pdfjsP=import('/lib/pdf.min.mjs').then(m=>{m.GlobalWorkerOptions.workerSrc='/lib/pdf.worker.min.mjs';return m}));
+$('smPdf').onclick=async()=>{const b=$('smPdf');b.disabled=true;try{const r=await buildPdf();if(!r)return;pdfCur=r;$('rpM').textContent='';
+ $('rpS').classList.remove('hide');pushL('rp');$('rpPg').innerHTML='<p class="small" style="text-align:center">Cargando vista previa…</p>';$('rpT').textContent='Reporte de '+r.fn.replace('Reporte CS Nails ','').replace('.pdf','');
+ try{const lib=await loadPdfjs(),pdf=await lib.getDocument({data:new Uint8Array(await r.blob.arrayBuffer())}).promise;$('rpPg').innerHTML='';
+  for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i),vp=pg.getViewport({scale:2}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;cv.className='rpc';cv.setAttribute('aria-label',`Página ${i} del reporte`);$('rpPg').appendChild(cv);await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise}}
+ catch(e){console.error(e);$('rpPg').innerHTML='<p class="small" style="text-align:center">No se pudo mostrar la vista previa, pero puedes descargar el reporte.</p>'}}finally{b.disabled=false}};
+HIDE.rp=()=>$('rpS').classList.add('hide');$('rpX').onclick=()=>popUI('rp');$('rpS').addEventListener('click',e=>{if(e.target.id==='rpS')popUI('rp')});
+$('rpDl').onclick=()=>{if(!pdfCur)return;const el=document.createElement('a');el.href=URL.createObjectURL(pdfCur.blob);el.download=pdfCur.fn;document.body.appendChild(el);el.click();el.remove();$('rpM').textContent='PDF descargado ✓ Búscalo en tus Descargas.'};
+$('rpSh').onclick=async()=>{if(!pdfCur)return;try{await navigator.share({files:[new File([pdfCur.blob],pdfCur.fn,{type:'application/pdf'})],title:pdfCur.fn})}catch(e){}};
+(()=>{try{$('rpSh').classList.toggle('hide',!(navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'])],'a.pdf',{type:'application/pdf'})]})))}catch(e){$('rpSh').classList.add('hide')}})();
 $('smCp').onclick=async()=>{try{await navigator.clipboard.writeText(drawSm.txt||'');$('smM').textContent='Resumen copiado ✓ Pégalo en WhatsApp o en tus notas.'}catch(e){$('smM').textContent='No se pudo copiar.'}};
 $('smP').onclick=()=>{smM=new Date(smM.getFullYear(),smM.getMonth()-1,1);drawSm()};$('smN').onclick=()=>{smM=new Date(smM.getFullYear(),smM.getMonth()+1,1);drawSm()};
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.t==='tM')drawSm();if(b&&b.dataset.t==='tR')loadWl()});
