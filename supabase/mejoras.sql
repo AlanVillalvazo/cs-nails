@@ -156,3 +156,4 @@ grant select, insert, update, delete on public.push_subs to authenticated;
 -- requests.gift_code; reviews.stars/status/req; reviews.path ahora puede ser null
 -- RPC públicas: ver_regalo, mi_lealtad, datos_resena, dejar_resena; pedir_cita ahora acepta p_gift
 -- cerrar_cita acepta 'Tarjeta de regalo' y marca la tarjeta como usada
+-- gift_cards.price y gift_cards.pay_method (venta_regalos): la venta de tarjetas cuenta en Cobrado; pagos con 'Tarjeta de regalo' no se suman otra vez

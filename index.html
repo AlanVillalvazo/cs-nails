@@ -578,10 +578,12 @@ input,select,textarea{width:100%;border:2px solid #e5d6cc;border-radius:12px;pad
   </div>
 
   <div id="tG" class="hide">
-   <p class="small" style="margin-top:0">Crea una tarjeta de regalo, descarga la imagen y mándasela a quien la compró. Cuando la clienta aparte con su código, te sale en la cita; al cobrar elige <b>Tarjeta de regalo</b> y se marca como usada sola.</p>
+   <p class="small" style="margin-top:0">Crea una tarjeta de regalo, descarga la imagen y mándasela a quien la compró. Lo que te pagaron por ella entra en tu <b>Resumen</b> del mes. Cuando la clienta aparte con su código, te sale en la cita; al cobrar elige <b>Tarjeta de regalo</b> y se marca como usada sola.</p>
    <label for="gTo">Para</label><input id="gTo" placeholder="Nombre de quien la recibe">
    <label for="gFr">De parte de (opcional)</label><input id="gFr" placeholder="Quién la regala">
    <label for="gAm">Monto</label><input id="gAm" type="number" inputmode="decimal" min="0" step="50" placeholder="Ej. 500">
+   <label for="gPr">¿Cuánto te pagaron?</label><input id="gPr" type="number" inputmode="decimal" min="0" step="50" placeholder="Igual al monto">
+   <div class="chips" id="gPm" style="margin-top:8px"><button class="chip" aria-pressed="true" data-v="Efectivo">Efectivo</button><button class="chip" aria-pressed="false" data-v="Transferencia">Transferencia</button><button class="chip" aria-pressed="false" data-v="Tarjeta">Tarjeta</button></div>
    <label for="gMs">Mensaje (opcional)</label><input id="gMs" maxlength="90" placeholder="Ej. ¡Feliz Navidad, consiéntete!">
    <div class="row"><button class="btn main" id="gMk" style="flex:none">Crear tarjeta</button></div>
    <p class="msg" id="gM"></p>
@@ -635,7 +637,7 @@ input,select,textarea{width:100%;border:2px solid #e5d6cc;border-radius:12px;pad
    <div class="rh">Cobrado por forma de pago</div><div id="smF"></div>
    <div class="rh">Días con más citas</div><div id="smD"></div>
    <div class="rh">Estudio o domicilio</div><div id="smL"></div>
-   <p class="small"><b>Cobrado</b>: el dinero que recibiste en el mes (pagos y abonos). <b>Ventas</b>: lo que costaron los servicios realizados en el mes, aunque falte cobrar una parte.</p>
+   <p class="small"><b>Cobrado</b>: el dinero que recibiste en el mes (pagos, abonos y tarjetas de regalo vendidas). Cuando una clienta paga con tarjeta de regalo no se vuelve a sumar, porque ese dinero ya contó el día que vendiste la tarjeta. <b>Ventas</b>: lo que costaron los servicios realizados en el mes, aunque falte cobrar una parte.</p>
   </div>
 
   <div id="tS" class="hide">
@@ -1187,7 +1189,7 @@ async function drawLy(){const l=getTk();if(!l.length||!window.sb){$('mcLy').inne
 let gifts=[];const gImg={};
 const GA='ABCDEFGHJKMNPQRSTUVWXYZ23456789',gCode=()=>'CSN-'+Array.from({length:5},()=>GA[Math.floor(Math.random()*GA.length)]).join('');
 async function loadGifts(){if(!window.sb||!admin)return;const{data}=await sb.from('gift_cards').select('*').order('created_at',{ascending:false});gifts=data||[];drawGifts()}
-function drawGifts(){$('gL').innerHTML=gifts.length?gifts.map(g=>`<div class="req ${g.status==='activa'?'confirmada':'cancelada'}"><div class="rq1"><b>${esc(g.code)}</b><span class="rs ${g.status==='activa'?'hot':''}">${{activa:'Activa',usada:'Usada',cancelada:'Cancelada'}[g.status]}</span></div><p><b style="display:inline;color:var(--wine)">${money(g.amount)}</b> · Para ${esc(g.to_name||'—')}${g.from_name?' · De '+esc(g.from_name):''}</p><p class="small" style="margin:0">Creada el ${new Date(g.created_at).getDate()} de ${MO[new Date(g.created_at).getMonth()]}${g.used_at?` · usada el ${new Date(g.used_at).getDate()} de ${MO[new Date(g.used_at).getMonth()]}`:''}</p>
+function drawGifts(){$('gL').innerHTML=gifts.length?gifts.map(g=>`<div class="req ${g.status==='activa'?'confirmada':'cancelada'}"><div class="rq1"><b>${esc(g.code)}</b><span class="rs ${g.status==='activa'?'hot':''}">${{activa:'Activa',usada:'Usada',cancelada:'Cancelada'}[g.status]}</span></div><p><b style="display:inline;color:var(--wine)">${money(g.amount)}</b>${g.price!=null&&Number(g.price)!==Number(g.amount)?` (te pagaron ${money(g.price)})`:''}${g.pay_method?' · '+esc(g.pay_method):''} · Para ${esc(g.to_name||'—')}${g.from_name?' · De '+esc(g.from_name):''}</p><p class="small" style="margin:0">Creada el ${new Date(g.created_at).getDate()} de ${MO[new Date(g.created_at).getMonth()]}${g.used_at?` · usada el ${new Date(g.used_at).getDate()} de ${MO[new Date(g.used_at).getMonth()]}`:''}</p>
  <div class="row"><button class="btn soft" data-gv="${esc(g.code)}">Ver imagen</button>${g.status==='activa'?`<button class="btn soft" data-gu="${esc(g.code)}">Marcar usada</button><button class="btn soft" data-gx="${esc(g.code)}">Cancelar</button>`:''}</div></div>`).join(''):'<p class="small">Aún no has creado tarjetas.</p>'}
 async function giftCanvas(g){const S="'Monsieur La Doulaise',cursive",T="'Titan One',sans-serif",N="Nunito,sans-serif";
  try{await Promise.all([`400 160px 'Monsieur La Doulaise'`,`400 120px 'Titan One'`,`800 40px Nunito`,`600 40px Nunito`].map(f=>document.fonts.load(f)))}catch(e){}
@@ -1206,11 +1208,11 @@ async function giftCanvas(g){const S="'Monsieur La Doulaise',cursive",T="'Titan 
  x.fillStyle='#7a6a5c';x.font=`600 30px ${N}`;x.fillText('Úsala al apartar tu cita en cs-nails.vercel.app',540,1150);
  x.fillStyle='#fbf6ea';x.font=`600 30px ${N}`;x.fillText('CS Nails · Cristina Silva · WhatsApp 826 101 0349',540,1290);
  return new Promise(r=>c.toBlob(b=>r({blob:b,url:c.toDataURL('image/png')}),'image/png'))}
-let gCur=null;
+let gCur=null,gPm='Efectivo';$('gPm').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;gPm=b.dataset.v;$('gPm').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b))});
 async function showGift(g){$('gM').textContent='Creando imagen…';const im=await giftCanvas(g);gCur={g,...im};$('gPv').src=im.url;$('gPv').classList.remove('hide');$('gAct').classList.remove('hide');$('gSh').classList.toggle('hide',!(navigator.canShare&&navigator.canShare({files:[new File([im.blob],'t.png',{type:'image/png'})]})));$('gM').textContent='';$('gPv').scrollIntoView({behavior:'smooth',block:'center'})}
 $('gMk').onclick=async()=>{const to=$('gTo').value.trim(),am=Number($('gAm').value);if(to.length<2){$('gM').textContent='Escribe para quién es.';return}if(!am||am<=0){$('gM').textContent='Escribe el monto.';return}
- $('gMk').disabled=true;let g=null;for(let i=0;i<4&&!g;i++){const row={code:gCode(),amount:am,to_name:to,from_name:$('gFr').value.trim(),msg:$('gMs').value.trim()};const{error}=await sb.from('gift_cards').insert(row);if(!error)g=row}
- $('gMk').disabled=false;if(!g){$('gM').textContent='No se pudo crear. Intenta de nuevo.';return}['gTo','gFr','gAm','gMs'].forEach(i=>$(i).value='');await loadGifts();showGift(g)};
+ $('gMk').disabled=true;let g=null;for(let i=0;i<4&&!g;i++){const pv=$('gPr').value,row={code:gCode(),amount:am,to_name:to,from_name:$('gFr').value.trim(),msg:$('gMs').value.trim(),price:pv===''?am:Math.max(0,Number(pv)||0),pay_method:gPm};const{error}=await sb.from('gift_cards').insert(row);if(!error)g=row}
+ $('gMk').disabled=false;if(!g){$('gM').textContent='No se pudo crear. Intenta de nuevo.';return}['gTo','gFr','gAm','gMs','gPr'].forEach(i=>$(i).value='');await loadGifts();showGift(g)};
 $('gDl').onclick=async()=>{if(!gCur)return;const fn=`Tarjeta de regalo ${gCur.g.code}.png`;try{await(await claude.use('downloads')).save({filename:fn,data:gCur.blob});$('gM').textContent='Imagen descargada ✓'}catch(e){$('gM').textContent='Mantén presionada la imagen para guardarla.'}};
 $('gSh').onclick=async()=>{if(!gCur)return;try{await navigator.share({files:[new File([gCur.blob],`Tarjeta ${gCur.g.code}.png`,{type:'image/png'})],text:`Tarjeta de regalo CS Nails · ${gCur.g.code}`})}catch(e){}};
 $('gL').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const code=b.dataset.gv||b.dataset.gu||b.dataset.gx;if(!code)return;
@@ -1252,25 +1254,27 @@ $('qrB').onclick=async()=>{const q=await loadQr(),qr=q(0,'H');qr.addData('https:
 let smM=new Date(today.getFullYear(),today.getMonth(),1);
 let smRows=[];
 async function drawSm(){if(!window.sb||!admin)return;const a=smM,b=new Date(a.getFullYear(),a.getMonth()+1,1),mes=MO[a.getMonth()];$('smT').textContent=`${mes[0].toUpperCase()+mes.slice(1)} ${a.getFullYear()}`;$('smM').textContent='';
- const[q1,q2,q3]=await Promise.all([sb.from('requests').select('wk,d,t,name,service,place,phone,status,amount,price,pay_method').gte('wk',key(addD(a,-7))).lt('wk',key(b)).limit(2000),
+ const[q1,q2,q3,q4]=await Promise.all([sb.from('requests').select('wk,d,t,name,service,place,phone,status,amount,price,pay_method').gte('wk',key(addD(a,-7))).lt('wk',key(b)).limit(2000),
   sb.from('payments').select('amount,method,paid_at').gte('paid_at',a.toISOString()).lt('paid_at',b.toISOString()).limit(5000),
-  sb.from('requests').select('price,amount').eq('status','realizada').limit(5000)]);
+  sb.from('requests').select('price,amount').eq('status','realizada').limit(5000),
+  sb.from('gift_cards').select('code,to_name,amount,price,pay_method,status,created_at').gte('created_at',a.toISOString()).lt('created_at',b.toISOString()).limit(2000)]);
  if(q1.error||q2.error){$('smK').innerHTML='<p class="small">No se pudo cargar.</p>';return}
- const all=(q1.data||[]).filter(r=>{const w=rqWhen(r);return w>=a&&w<b});smRows=all.sort((x,y)=>rqWhen(x)-rqWhen(y));const pays=q2.data||[];
+ const all=(q1.data||[]).filter(r=>{const w=rqWhen(r);return w>=a&&w<b});smRows=all.sort((x,y)=>rqWhen(x)-rqWhen(y));const pays=(q2.data||[]).filter(p=>p.method!=='Tarjeta de regalo'),gsl=(q4.data||[]).filter(g=>g.status!=='cancelada'),GP=g=>Number(g.price!=null?g.price:g.amount||0),gTot=gsl.reduce((s,g)=>s+GP(g),0),
+  pagoM=x=>pays.filter(p=>p.method===x).reduce((s,p)=>s+Number(p.amount),0)+gsl.filter(g=>(g.pay_method||'Efectivo')===x).reduce((s,g)=>s+GP(g),0);
  const ok=all.filter(r=>r.status==='realizada'),cnt=st=>all.filter(r=>r.status===st).length,P=r=>Number(r.price!=null?r.price:r.amount||0),
-  ventas=ok.reduce((s,r)=>s+P(r),0),cobrado=pays.reduce((s,p)=>s+Number(p.amount),0),deudaMes=ok.reduce((s,r)=>s+debeDe(r),0),
+  ventas=ok.reduce((s,r)=>s+P(r),0),cobrado=pays.reduce((s,p)=>s+Number(p.amount),0)+gTot,deudaMes=ok.reduce((s,r)=>s+debeDe(r),0),
   deudaTotal=(q3.data||[]).reduce((s,r)=>s+(r.price!=null?Math.max(0,Number(r.price)-Number(r.amount||0)):0),0),porCobrar=all.filter(r=>r.status==='confirmada'&&rqWhen(r)<new Date()).length;
- $('smK').innerHTML=[[ok.length,'Citas realizadas'],[money(cobrado),'Cobrado este mes'],[money(ventas),'Ventas del mes'],[ok.length?money(ventas/ok.length):'$0','Promedio por cita'],[money(deudaTotal),'Te deben en total'],[new Set(ok.map(r=>r.phone)).size,'Clientas distintas'],[porCobrar,'Citas sin anotar pago'],[cnt('no_asistio'),'No llegaron'],[cnt('cancelada')+cnt('rechazada'),'Canceladas o rechazadas'],[cnt('confirmada')+cnt('pendiente')-porCobrar,'Por venir']].map(([n,l],i)=>`<div class="kpi"><b ${i===4&&deudaTotal?'style="color:var(--hot)"':''}>${n}</b><span>${l}</span></div>`).join('');
+ $('smK').innerHTML=[[ok.length,'Citas realizadas'],[money(cobrado),'Cobrado este mes'],[money(ventas),'Ventas del mes'],[ok.length?money(ventas/ok.length):'$0','Promedio por cita'],[money(deudaTotal),'Te deben en total'],[new Set(ok.map(r=>r.phone)).size,'Clientas distintas'],[porCobrar,'Citas sin anotar pago'],[cnt('no_asistio'),'No llegaron'],[cnt('cancelada')+cnt('rechazada'),'Canceladas o rechazadas'],[cnt('confirmada')+cnt('pendiente')-porCobrar,'Por venir'],[money(gTot),`Tarjetas de regalo vendidas (${gsl.length})`]].map(([n,l],i)=>`<div class="kpi"><b ${i===4&&deudaTotal?'style="color:var(--hot)"':''}>${n}</b><span>${l}</span></div>`).join('');
  const bars=(el,pairs,fmtV,none)=>{const mx=Math.max(1,...pairs.map(p=>p[1]));$(el).innerHTML=pairs.some(p=>p[1])?pairs.map(([l,v,x])=>`<div class="stb"><span>${esc(l)}</span><i style="width:${Math.max(v?4:0,v/mx*100)}%"></i><em>${fmtV?fmtV(v):v}${x?` <small>(${x})</small>`:''}</em></div>`).join(''):`<p class="small">${none||'Sin citas realizadas este mes.'}</p>`};
  const sum=f=>ok.filter(f).reduce((s,r)=>s+P(r),0);
  bars('smS',SERV.map(x=>[x,sum(r=>r.service===x),ok.filter(r=>r.service===x).length]).sort((p,q)=>q[1]-p[1]),money);
- bars('smF',['Efectivo','Transferencia','Tarjeta'].map(x=>[x,pays.filter(p=>p.method===x).reduce((s,p)=>s+Number(p.amount),0)]),money,'Sin pagos registrados este mes.');
+ bars('smF',['Efectivo','Transferencia','Tarjeta'].map(x=>[x,pagoM(x)]),money,'Sin pagos registrados este mes.');
  bars('smD',DN.map((x,i)=>[x,ok.filter(r=>r.d===i).length]));
  bars('smL',[['Estudio',ok.filter(r=>r.place==='Estudio').length],['A domicilio',ok.filter(r=>r.place==='A domicilio').length]]);
  drawSm.d={mesT:mes[0].toUpperCase()+mes.slice(1),year:a.getFullYear(),rows:smRows,ventas,cobrado,deudaMes,pagadoMes:ok.reduce((s,r)=>s+Number(r.amount||0),0),
   kpis:[{v:ok.length,l:'Citas realizadas'},{v:money(cobrado),l:'Cobrado en el mes'},{v:money(ventas),l:'Ventas del mes'},{v:ok.length?money(ventas/ok.length):'$0',l:'Promedio por cita'},{v:money(deudaTotal),l:'Te deben en total',hot:deudaTotal>0},{v:new Set(ok.map(r=>r.phone)).size,l:'Clientas distintas'},{v:cnt('no_asistio'),l:'No llegaron'},{v:cnt('cancelada')+cnt('rechazada'),l:'Canceladas o rechazadas'}],
-  servicios:SERV.map(x=>[x,sum(r=>r.service===x),ok.filter(r=>r.service===x).length]).sort((p,q)=>q[1]-p[1]),metodos:['Efectivo','Transferencia','Tarjeta'].map(x=>[x,pays.filter(p=>p.method===x).reduce((s,p)=>s+Number(p.amount),0)])};
- drawSm.txt=`CS Nails · Reporte de ${mes} ${a.getFullYear()}\nCitas realizadas: ${ok.length}\nCobrado este mes: ${money(cobrado)}\nVentas del mes: ${money(ventas)}\nPendiente de cobro de este mes: ${money(deudaMes)}\nTe deben en total: ${money(deudaTotal)}\nPromedio por cita: ${ok.length?money(ventas/ok.length):'$0'}\nClientas distintas: ${new Set(ok.map(r=>r.phone)).size}\nNo llegaron: ${cnt('no_asistio')}\nCanceladas o rechazadas: ${cnt('cancelada')+cnt('rechazada')}\n`+SERV.map(x=>`${x}: ${ok.filter(r=>r.service===x).length} · ${money(sum(r=>r.service===x))}`).join('\n')}
+  servicios:SERV.map(x=>[x,sum(r=>r.service===x),ok.filter(r=>r.service===x).length]).sort((p,q)=>q[1]-p[1]),metodos:['Efectivo','Transferencia','Tarjeta'].map(x=>[x,pagoM(x)]),regalos:gsl.map(g=>{const c=new Date(g.created_at);return[`${pad(c.getDate())}/${pad(c.getMonth()+1)}`,g.code,g.to_name||'',g.pay_method||'Efectivo',money(g.amount),money(GP(g))]}),gTot};
+ drawSm.txt=`CS Nails · Reporte de ${mes} ${a.getFullYear()}\nCitas realizadas: ${ok.length}\nCobrado este mes: ${money(cobrado)}\nVentas del mes: ${money(ventas)}\nTarjetas de regalo vendidas: ${gsl.length} · ${money(gTot)}\nPendiente de cobro de este mes: ${money(deudaMes)}\nTe deben en total: ${money(deudaTotal)}\nPromedio por cita: ${ok.length?money(ventas/ok.length):'$0'}\nClientas distintas: ${new Set(ok.map(r=>r.phone)).size}\nNo llegaron: ${cnt('no_asistio')}\nCanceladas o rechazadas: ${cnt('cancelada')+cnt('rechazada')}\n`+SERV.map(x=>`${x}: ${ok.filter(r=>r.service===x).length} · ${money(sum(r=>r.service===x))}`).join('\n')}
 let pdfLib=null;const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
 const loadPdf=()=>pdfLib||(pdfLib=loadScript('/lib/jspdf.umd.min.js').then(()=>loadScript('/lib/jspdf.autotable.min.js')).then(()=>window.jspdf.jsPDF));
 async function logoPng(){if(!logoImg.naturalWidth)await new Promise(r=>{logoImg.onload=r;logoImg.onerror=r});const c=document.createElement('canvas'),w=420,h=Math.round(w*logoImg.naturalHeight/logoImg.naturalWidth);c.width=w;c.height=h;c.getContext('2d').drawImage(logoImg,0,0,w,h);return{u:c.toDataURL('image/png'),r:h/w}}
@@ -1301,6 +1305,7 @@ $('smPdf').onclick=async()=>{const D=drawSm.d;if(!D){$('smM').textContent='Esper
   didParseCell:c=>{if(c.section==='body'&&c.row.index===D.metodos.length){c.cell.styles.fontStyle='bold';c.cell.styles.textColor=WINE}}});
  y=Math.max(y1,doc.lastAutoTable.finalY)+24;
  // Detalle
+ if(D.regalos&&D.regalos.length){sec('Tarjetas de regalo vendidas');doc.autoTable({startY:y,margin:{left:M,right:M},head:[['Fecha','Código','Para','Forma de pago','Valor','Te pagaron']],body:D.regalos,foot:[['','','','Total','',money(D.gTot)]],headStyles:head,footStyles:{fillColor:CREAM,textColor:WINE,fontStyle:'bold',fontSize:9},bodyStyles:{...body,fontSize:8.5,cellPadding:4},alternateRowStyles:alt,theme:'plain',columnStyles:{4:{halign:'right'},5:{halign:'right'}}});y=doc.lastAutoTable.finalY+24}
  sec('Detalle de citas del mes');
  const L2={pendiente:'Pendiente',confirmada:'Confirmada',rechazada:'Rechazada',cancelada:'Cancelada',realizada:'Realizada',no_asistio:'No llegó'};
  const rows=D.rows.map(r=>{const w=rqWhen(r),re=r.status==='realizada',pr=re?Number(r.price!=null?r.price:r.amount||0):null,pa=re?Number(r.amount||0):null,de=re?debeDe(r):null;
