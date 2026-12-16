@@ -413,9 +413,9 @@ input,select,textarea{width:100%;border:2px solid #e5d6cc;border-radius:12px;pad
   </div>
   <label for="fT">Diseño o comentarios (opcional)</label>
   <textarea id="fT" rows="2" placeholder="Ej. francés con brillos, largo medio, retiro"></textarea>
+  <details class="rdet" id="gDet"><summary>¿Tienes tarjeta de regalo?</summary><input id="fG" placeholder="Código, ej. CSN-7K2PQ" autocapitalize="characters" autocomplete="off" maxlength="12" aria-label="Código de tarjeta de regalo"><p class="small" id="fGM"></p></details>
   <label>¿Tienes un diseño especial? (opcional)</label>
   <label class="drop refd" for="fI" id="fIL"><b>Adjuntar foto de referencia</b><span>Una captura o foto del diseño que quieres</span><input type="file" id="fI" accept="image/*"></label>
-  <details class="rdet" id="gDet"><summary>¿Tienes tarjeta de regalo?</summary><input id="fG" placeholder="Código, ej. CSN-7K2PQ" autocapitalize="characters" autocomplete="off" maxlength="12" aria-label="Código de tarjeta de regalo"><p class="small" id="fGM"></p></details>
   <div class="refp hide" id="fIP"><img id="fIImg" alt="Tu foto de referencia"><div><b>Foto lista ✓</b><button class="tagb" id="fIX" type="button">Quitar foto</button></div></div>
   <details class="rdet hide" id="shRules"><summary>Antes de tu cita (léelo, por favor)</summary><ul id="shRl"></ul></details>
   <div class="row">
@@ -472,6 +472,7 @@ input,select,textarea{width:100%;border:2px solid #e5d6cc;border-radius:12px;pad
 .seg button{font-size:14px}
 [data-xadd]{border:2px dashed var(--pink)!important;border-radius:99px;padding:8px 16px!important;color:var(--wine)!important;font-weight:800;min-height:42px;background:#fff!important}
 .xp{border-top:1px dashed #e8c9d2;padding-top:8px;display:grid;gap:8px}.xh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.myref{background:var(--cream);color:var(--wine);border-radius:22px;padding:18px;margin:22px 0 6px;text-align:center;border:2px dashed var(--pink)}.myref .mi{font-size:34px;display:block}.myref b{display:block;font-size:19px;margin:4px 0}.myref p{margin:0 0 12px;color:#5a4a44;font-size:15px}.myref .btn{display:inline-flex}
 .rh{font:italic 600 26px 'Cormorant Garamond',serif;color:var(--green);margin:18px 0 8px}
 .seg button[aria-selected=true]{background:var(--wine);color:var(--cream)}
 .wkn{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
@@ -735,7 +736,7 @@ const form={n:'',w:'',s:'',p:'Estudio',a:'',r:'',t:'',geo:'',img:null,g:''};
 function chips(el,list,val,cb){el.innerHTML=list.map(x=>`<button class="chip" aria-pressed="${x===val}" data-v="${esc(x)}">${esc(x)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('.chip');if(b)cb(b.dataset.v)}}
 function openSheet(d,s){pick={d,s};const dt=addD(parse(wkKey),d);$('shW').textContent=`${DN[d]} ${dt.getDate()} de ${MO[dt.getMonth()]} · ${fmt(week.days[d].slots[s].t)}`;
  try{form.n=localStorage.getItem('csn_name')||form.n;form.w=localStorage.getItem('csn_tel')||form.w}catch(e){}
- $('shF').classList.remove('hide');$('shOk').classList.add('hide');drawRules();form.geo='';setImg(null);$('fGeo').classList.remove('ok');$('fGeoT').textContent='Usar mi ubicación actual';$('fGeoM').textContent='Úsalo si estás en el lugar donde quieres tu cita.';$('fN').value=form.n;$('fW').value=form.w;$('fT').value=form.t;$('fG').value=form.g||'';$('fGM').textContent='';$('gDet').open=!!form.g;$('shM').textContent='Tu horario queda apartado y Cristina te confirma por WhatsApp.';drawSheet();$('sheet').classList.remove('hide');pushL('sheet');setTimeout(()=>$('fN').focus(),50)}
+ $('shF').classList.remove('hide');$('shOk').classList.add('hide');drawRules();form.geo='';setImg(form.pre||null);form.pre=null;$('fGeo').classList.remove('ok');$('fGeoT').textContent='Usar mi ubicación actual';$('fGeoM').textContent='Úsalo si estás en el lugar donde quieres tu cita.';$('fN').value=form.n;$('fW').value=form.w;$('fT').value=form.t;$('fG').value=form.g||'';$('fGM').textContent='';$('gDet').open=!!form.g;$('shM').textContent='Tu horario queda apartado y Cristina te confirma por WhatsApp.';drawSheet();$('sheet').classList.remove('hide');pushL('sheet');setTimeout(()=>$('fN').focus(),50)}
 function drawSheet(){chips($('fS'),SERV,form.s,v=>{form.s=v;drawSheet()});chips($('fP'),['Estudio','A domicilio'],form.p,v=>{form.p=v;drawSheet()});$('addrBox').classList.toggle('hide',form.p!=='A domicilio');upd()}
 function msg(){const dt=addD(parse(wkKey),pick.d);return`Hola Cristina, aparté una cita en tu página:\n• ${DN[pick.d]} ${dt.getDate()} de ${MO[dt.getMonth()]}, ${fmt(week.days[pick.d].slots[pick.s].t)}\n• Servicio: ${form.s}\n• ${form.p==='A domicilio'?'A domicilio: '+(addr()||'(dirección por confirmar)'):'En estudio'}\n• Nombre: ${form.n}${form.t?'\n• Diseño: '+form.t:''}${form.img?'\n• Te dejé una foto de referencia en la página':''}${form.g?'\n• Tarjeta de regalo: '+form.g:''}`}
 const digits=v=>v.replace(/\D/g,'');
@@ -930,8 +931,13 @@ function closeCat(){popUI('pn')}
 function drawPanel(){const c=CATS.find(x=>x.k===openK),r=real(openK);$('pnT').textContent=c.k;
  $('pnB').innerHTML=`<p style="margin:16px 0 0">${c.d}</p><div class="row"><button class="btn ok" id="pnBook">Agendar ${c.k}</button></div>
  <h4>Trabajos de Cristina</h4>${r.length?`<div class="grid">${r.map(p=>`<button class="ph" data-p="${esc(p.id)}"><img src="${esc(p.src)}" alt="${esc(p.title)}" loading="lazy"><span>${esc(p.title)}</span></button>`).join('')}</div>`:'<p class="small">Pronto habrá fotos de este servicio.</p>'}
+ ${refCard(1)}
  <h4>Ideas de diseño</h4><p class="small">Ilustraciones de referencia. Pide cualquiera y Cristina te dice si se puede en este servicio.</p>
- <div class="grid">${ARTS[openK].map(a=>`<button class="ph" data-i="${a.id}">${a.svg}<span>${esc(a.title)}</span></button>`).join('')}</div>`}
+ <div class="grid">${ARTS[openK].map(a=>`<button class="ph" data-i="${a.id}">${a.svg}<span>${esc(a.title)}</span></button>`).join('')}</div>${refCard(2)}`}
+function refCard(n){return`<div class="myref"><span class="mi" aria-hidden="true">📷</span><b>¿Tienes un diseño diferente?</b><p>Si no encontraste el que te gusta, sube la foto de tu diseño y agenda con ella. Cristina la verá junto con tu cita.</p><label class="btn main" for="pnRef${n}">Subir mi diseño</label><input type="file" id="pnRef${n}" class="pnref" accept="image/*" hidden></div>`}
+$('pnB').addEventListener('change',async e=>{if(!e.target.classList.contains('pnref'))return;const f=e.target.files[0];if(!f)return;
+ try{form.pre=await toJpg(f);form.s=openK;toAgenda(`¡Listo! Ya tenemos tu diseño 📷 (${openK}). Ahora toca un horario disponible.`)}catch(err){alertRef(e.target)}});
+function alertRef(el){const c=el.closest('.myref');if(c&&!c.querySelector('.msg'))c.insertAdjacentHTML('beforeend','<p class="msg">No se pudo leer la foto. Prueba con otra.</p>')}
 $('pnX').onclick=closeCat;
 $('pnB').addEventListener('click',e=>{if(e.target.id==='pnBook'){form.s=openK;form.t='';toAgenda(`Servicio: ${openK}. Ahora toca un horario disponible.`);return}
  const b=e.target.closest('.ph');if(!b)return;
