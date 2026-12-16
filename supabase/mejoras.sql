@@ -149,3 +149,10 @@ grant select, insert, update, delete on public.push_subs to authenticated;
 
 -- Pagos parciales y deudas: requests.price (costo), requests.amount (pagado), tabla payments (cada pago/abono con fecha),
 -- cerrar_cita(id, ok, costo, pagado, forma), abonar(id, monto, forma). Ver migración "pagos_parciales_y_deudas".
+
+-- 15 dic 2026: clientas, fotos, tarjetas de regalo, reseñas de clientas, lealtad
+-- (migraciones clientas_regalos_resenas y resenas_sin_foto aplicadas en Supabase)
+-- tablas: clients(phone, notes, retoque_at), client_photos(phone, path), gift_cards(code, amount, to_name, from_name, msg, status)
+-- requests.gift_code; reviews.stars/status/req; reviews.path ahora puede ser null
+-- RPC públicas: ver_regalo, mi_lealtad, datos_resena, dejar_resena; pedir_cita ahora acepta p_gift
+-- cerrar_cita acepta 'Tarjeta de regalo' y marca la tarjeta como usada
