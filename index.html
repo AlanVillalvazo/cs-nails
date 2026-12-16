@@ -470,6 +470,8 @@ input,select,textarea{width:100%;border:2px solid #e5d6cc;border-radius:12px;pad
 .rstars{display:flex;gap:4px;justify-content:center;margin:6px 0 10px}.rstars button{border:0;background:none;font-size:42px;line-height:1;color:#e6d3d9;min-width:48px;min-height:48px}.rstars button.on{color:var(--hot)}
 .gpv{width:100%;max-width:420px;border-radius:18px;display:block;margin:12px auto;box-shadow:0 8px 24px rgba(60,0,10,.18)}
 .seg button{font-size:14px}
+[data-xadd]{border:2px dashed var(--pink)!important;border-radius:99px;padding:8px 16px!important;color:var(--wine)!important;font-weight:800;min-height:42px;background:#fff!important}
+.xp{border-top:1px dashed #e8c9d2;padding-top:8px;display:grid;gap:8px}.xh{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .rh{font:italic 600 26px 'Cormorant Garamond',serif;color:var(--green);margin:18px 0 8px}
 .seg button[aria-selected=true]{background:var(--wine);color:var(--cream)}
 .wkn{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
@@ -976,7 +978,7 @@ function rqTexts(r){const d=rqWhen(r),day=`${DN[r.d]} ${d.getDate()} de ${MO[d.g
  v={nombre:String(r.name||'').split(' ')[0],dia:day,hora:hr,servicio:r.service,lugar:dom?'A domicilio (con costo extra)':'En estudio',cuando:lbl==='Mañana'?'de mañana':lbl==='Hoy'?'de hoy':'del '+day.toLowerCase()},
  fill=t=>t.replace(/\{(nombre|dia|hora|servicio|lugar|cuando)\}/g,(_,k)=>v[k]);
  return{when:`${day} · ${hr}`,ok:fill(msgT('ok')),no:fill(msgT('no')),rec:fill(msgT('rec'))}}
-function drawReqs(){const ae=document.activeElement;if(ae&&ae.dataset&&(ae.dataset.amt||ae.dataset.price||ae.dataset.abono)){clearTimeout(drawReqs.t);drawReqs.t=setTimeout(drawReqs,4000);return}const now=new Date(),p=reqs.filter(r=>r.status==='pendiente').sort((a,b)=>rqWhen(a)-rqWhen(b)),
+function drawReqs(){const ae=document.activeElement;if(ae&&ae.dataset&&(ae.dataset.amt||ae.dataset.price||ae.dataset.abono||ae.dataset.xamt)){clearTimeout(drawReqs.t);drawReqs.t=setTimeout(drawReqs,4000);return}const now=new Date(),p=reqs.filter(r=>r.status==='pendiente').sort((a,b)=>rqWhen(a)-rqWhen(b)),
  up=reqs.filter(r=>r.status==='confirmada'&&rqWhen(r)>=now).sort((a,b)=>rqWhen(a)-rqWhen(b)),
  pc=reqs.filter(r=>(r.status==='confirmada'&&rqWhen(r)<now)||payEdit===r.id).sort((a,b)=>rqWhen(a)-rqWhen(b)),
  o=reqs.filter(r=>['rechazada','cancelada','realizada','no_asistio'].includes(r.status)&&payEdit!==r.id).sort((a,b)=>rqWhen(b)-rqWhen(a)).slice(0,20);
@@ -999,12 +1001,15 @@ function drawReqs(){const ae=document.activeElement;if(ae&&ae.dataset&&(ae.datas
  $('rqU').innerHTML=up.length?up.map(card).join(''):'<p class="small">Aquí salen las citas confirmadas que vienen, con botón para mandar recordatorio.</p>';
  $('rqO').innerHTML=o.length?o.map(r=>card({...r,_old:1})).join(''):'<p class="small">Aquí aparecen las citas realizadas, canceladas y rechazadas.</p>'}
 const money=n=>Number(n||0).toLocaleString('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0});
-const payM={};let payEdit=null;
-function payForm(r){const m=payM[r.id]||r.pay_method||'Efectivo';payM[r.id]=m;
- return`<div class="pay"><div class="two"><label>Costo del servicio<span class="money">$ <input type="number" inputmode="decimal" min="0" step="10" placeholder="0" data-price="${esc(r.id)}" value="${r.price!=null?esc(r.price):''}"></span></label>
- <label>Pagó<span class="money">$ <input type="number" inputmode="decimal" min="0" step="10" placeholder="Todo" data-amt="${esc(r.id)}" value="${r.amount!=null&&r.price!=null&&Number(r.amount)!==Number(r.price)?esc(r.amount):''}"></span></label></div>
+const payM={},payX={},payV={};let payEdit=null;
+const PMS=r=>['Efectivo','Transferencia','Tarjeta'].concat(r.gift_code?['Tarjeta de regalo']:[]);
+function payForm(r){const m=payM[r.id]||(PMS(r).includes(r.pay_method)?r.pay_method:'Efectivo');payM[r.id]=m;const V=payV[r.id]||{},xs=payX[r.id]||[];
+ return`<div class="pay"><div class="two"><label>Costo del servicio<span class="money">$ <input type="number" inputmode="decimal" min="0" step="10" placeholder="0" data-price="${esc(r.id)}" value="${V.price!=null?esc(V.price):r.price!=null?esc(r.price):''}"></span></label>
+ <label>Pagó<span class="money">$ <input type="number" inputmode="decimal" min="0" step="10" placeholder="Todo" data-amt="${esc(r.id)}" value="${V.amt!=null?esc(V.amt):r.amount!=null&&r.price!=null&&Number(r.amount)!==Number(r.price)?esc(r.amount):''}"></span></label></div>
  <div class="owe" data-owe="${esc(r.id)}"></div>
- <div class="chips">${['Efectivo','Transferencia','Tarjeta'].concat(r.gift_code?['Tarjeta de regalo']:[]).map(x=>`<button class="chip" aria-pressed="${x===m}" data-pm="${esc(r.id)}" data-v="${x}">${x}</button>`).join('')}</div>
+ <div class="chips">${PMS(r).map(x=>`<button class="chip" aria-pressed="${x===m}" data-pm="${esc(r.id)}" data-v="${x}">${x}</button>`).join('')}</div>
+ ${xs.map((x,i)=>`<div class="xp"><div class="xh"><span class="money">$ <input type="number" inputmode="decimal" min="0" step="10" placeholder="Monto" data-xamt="${esc(r.id)}" data-i="${i}" value="${x.v!=null?esc(x.v):''}" aria-label="Monto de la otra forma de pago"></span><button class="tagb" data-xdel="${esc(r.id)}" data-i="${i}">Quitar</button></div><div class="chips">${PMS(r).map(y=>`<button class="chip" aria-pressed="${y===x.m}" data-xpm="${esc(r.id)}" data-i="${i}" data-v="${y}">${y}</button>`).join('')}</div></div>`).join('')}
+ ${xs.length<3?`<button class="tagb" data-xadd="${esc(r.id)}" style="justify-self:start">+ Otra forma de pago</button>`:''}
  <div class="row" style="margin:0"><button class="btn ok" data-done="${esc(r.id)}">Realizada ✓</button><button class="btn soft" data-noshow="${esc(r.id)}">No llegó</button>${payEdit===r.id?`<button class="btn soft" data-pcx="1">Cancelar</button>`:''}</div></div>`}
 function abonoForm(r){const m=payM['a'+r.id]||'Efectivo';payM['a'+r.id]=m;const debe=Number(r.price||0)-Number(r.amount||0),T=rqTexts(r);
  return`<div class="pay"><label class="money">$ <input type="number" inputmode="decimal" min="0" step="10" placeholder="Abono" data-abono="${esc(r.id)}" aria-label="Abono"></label>
@@ -1012,16 +1017,24 @@ function abonoForm(r){const m=payM['a'+r.id]||'Efectivo';payM['a'+r.id]=m;const 
  <div class="row" style="margin:0"><button class="btn ok" data-abn="${esc(r.id)}">Registrar abono</button><button class="btn soft" data-liq="${esc(r.id)}">Liquidó todo (${money(debe)})</button><a class="btn soft" href="${esc(waTo(r.phone,`Hola ${String(r.name).split(' ')[0]}, te escribo para recordarte que quedó pendiente ${money(debe)} de tu servicio del ${T.when}. ¡Gracias!`))}" target="_blank" rel="noopener">Recordarle</a></div></div>`}
 const debeDe=r=>r.status==='realizada'&&r.price!=null?Math.max(0,Number(r.price)-Number(r.amount||0)):0;
 let rqAsk=null;
-$('tR').addEventListener('input',e=>{const id=e.target.dataset.price||e.target.dataset.amt;if(!id)return;const pr=Number(($('tR').querySelector(`input[data-price="${id}"]`)||{}).value||0),pv=($('tR').querySelector(`input[data-amt="${id}"]`)||{}).value,pa=pv===''||pv==null?pr:Number(pv),o=$('tR').querySelector(`[data-owe="${id}"]`);if(o)o.textContent=pr&&pa<pr?`Quedaría debiendo ${money(pr-pa)}`:''});
+$('tR').addEventListener('input',e=>{if(e.target.dataset.xamt){const a=payX[e.target.dataset.xamt];if(a&&a[e.target.dataset.i])a[e.target.dataset.i].v=e.target.value}const id=e.target.dataset.price||e.target.dataset.amt||e.target.dataset.xamt;if(!id)return;const xt=(payX[id]||[]).reduce((s,x)=>s+(Number(x.v)||0),0);const pr=Number(($('tR').querySelector(`input[data-price="${id}"]`)||{}).value||0),pv=($('tR').querySelector(`input[data-amt="${id}"]`)||{}).value,pa=pv===''||pv==null?pr:Number(pv)+xt,o=$('tR').querySelector(`[data-owe="${id}"]`);if(o)o.textContent=pr&&pa<pr?`Quedaría debiendo ${money(pr-pa)}`:''});
 $('tR').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ const keepV=id=>{const ip=$('tR').querySelector(`input[data-price="${id}"]`),ia=$('tR').querySelector(`input[data-amt="${id}"]`);payV[id]={price:ip?ip.value:null,amt:ia?ia.value:null};const ae=document.activeElement;if(ae&&ae.blur)ae.blur();clearTimeout(drawReqs.t)};
+ if(b.dataset.xadd){const id=b.dataset.xadd;keepV(id);(payX[id]=payX[id]||[]).push({m:'Efectivo',v:''});drawReqs();const ins=$('tR').querySelectorAll(`input[data-xamt="${id}"]`);if(ins.length)ins[ins.length-1].focus();return}
+ if(b.dataset.xdel){const id=b.dataset.xdel;keepV(id);payX[id].splice(Number(b.dataset.i),1);drawReqs();return}
+ if(b.dataset.xpm){payX[b.dataset.xpm][b.dataset.i].m=b.dataset.v;b.parentElement.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));return}
  if(b.dataset.pm){payM[b.dataset.pm]=b.dataset.v;b.parentElement.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));return}
  if(b.dataset.edit){payEdit=b.dataset.edit;drawReqs();return}
- if(b.dataset.pcx){payEdit=null;drawReqs();return}
- if(b.dataset.done||b.dataset.noshow){const id=b.dataset.done||b.dataset.noshow,ok=!!b.dataset.done,ip=$('tR').querySelector(`input[data-price="${id}"]`),ia=$('tR').querySelector(`input[data-amt="${id}"]`),
+ if(b.dataset.pcx){delete payX[payEdit];delete payV[payEdit];payEdit=null;drawReqs();return}
+ if(b.dataset.done||b.dataset.noshow){let id=b.dataset.done||b.dataset.noshow,ok=!!b.dataset.done,ip=$('tR').querySelector(`input[data-price="${id}"]`),ia=$('tR').querySelector(`input[data-amt="${id}"]`),
    price=ip&&ip.value!==''?Number(ip.value):null,paid=ia&&ia.value!==''?Number(ia.value):price;
   if(ok&&(price===null||isNaN(price))){$('rqM').textContent='Escribe el costo del servicio.';ip&&ip.focus();return}
   if(ok&&(isNaN(paid)||paid<0)){$('rqM').textContent='Revisa cuánto pagó.';return}
-  b.disabled=true;const{error}=await sb.rpc('cerrar_cita',{p_id:id,p_ok:ok,p_price:ok?price:null,p_paid:ok?paid:null,p_method:ok?payM[id]:null});
+  const xs=ok?(payX[id]||[]).filter(x=>Number(x.v)>0):[];let rpc;
+  if(xs.length){const xt=xs.reduce((s,x)=>s+Number(x.v),0),first=ia&&ia.value!==''?Number(ia.value):Math.max(0,price-xt);paid=first+xt;
+   rpc=sb.rpc('cerrar_cita_multi',{p_id:id,p_price:price,p_pays:[{amount:first,method:payM[id]},...xs.map(x=>({amount:Number(x.v),method:x.m}))]})}
+  else rpc=sb.rpc('cerrar_cita',{p_id:id,p_ok:ok,p_price:ok?price:null,p_paid:ok?paid:null,p_method:ok?payM[id]:null});
+  b.disabled=true;const{error}=await rpc;if(!error){delete payX[id];delete payV[id]}
   if(error){$('rqM').textContent='No se pudo guardar.';b.disabled=false;return}payEdit=null;$('rqM').textContent=!ok?'Marcada como "No llegó".':paid<price?`Guardado. Pagó ${money(paid)}, debe ${money(price-paid)}.`:`Guardado: ${money(price)} pagado ✓`;
   if(ok){const r=reqs.find(x=>x.id===id);if(r)$('rqM').innerHTML+=` <a class="btn soft" style="margin-top:6px" href="${esc(waTo(r.phone,fillX(msgT('rv'),{nombre:nm1(r.name),link:revLink(r.token)})))}" target="_blank" rel="noopener">Pedirle su reseña ⭐</a>`}await loadReqs();loadCli();return}
  if(b.dataset.abn||b.dataset.liq){const id=b.dataset.abn||b.dataset.liq,r=reqs.find(x=>x.id===id),inp=$('tR').querySelector(`input[data-abono="${id}"]`),v=b.dataset.liq?debeDe(r):Number(inp&&inp.value);
